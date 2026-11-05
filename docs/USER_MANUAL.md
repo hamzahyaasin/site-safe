@@ -43,6 +43,8 @@ Accounts are created by an Admin in the administration site (`/admin/`), where t
 - **Alert Feed:** open alerts, newest first, arriving live. Resolve one from here (Safety Officers and Admins).
 - **Site Map** (scroll down): zones with live head counts, vests, and cameras with what they cover.
 
+**New alerts on any page.** A **Critical** or **High** alert plays a sound and shows a card at the top right with what happened, who or where, and the camera. Critical cards stay for 20 s, High ones for 8 s. Click **View incident** to open it on the Incidents page. Medium and Low alerts only add to the bell's count and the Alert Feed. The speaker button next to the bell switches the sound on or off for this browser. An amber dot on it means the browser is waiting for you to click anywhere on the page before it may play sound, which browsers require.
+
 ![Site map on the dashboard](manual/web_sitemap.jpg)
 
 On the site map:
@@ -166,9 +168,11 @@ The mobile app is for supervisors on site. Sign in with the server address, your
 - **Map:** the site map as on the dashboard. Tap a camera to open it.
 - **Cameras:** each camera's status, people in view and alerts. A camera's screen shows its live picture with its danger areas outlined (Safety Officers and Admins), its areas (Admins can switch one off) and its latest alerts.
 - **Workers:** presence and location.
-- **Settings:** your account, push alerts on or off, and sign out.
+- **Settings:** your account, **Alerts while the app is open** on or off (this phone), push alerts on or off (your account), and sign out.
 
-With a development build, critical alerts also arrive as push notifications; tapping one opens the alert. The green **Live** dot shows the app is receiving alerts as they happen.
+While the app is open, every new alert shows a notification banner with sound and vibration, whichever screen you are on, including in Expo Go. Critical alerts vibrate longer. Tapping a banner opens the alert. The app asks once for permission to show notifications. If it was refused, Settings says so; allow notifications for Site-Safe in the phone's settings. The **Alerts** tab shows how many alerts are open, in red while any is Critical. The green **Live** dot shows the app is receiving alerts as they happen.
+
+With a development build and Firebase, alerts also arrive as push notifications while the app is closed. While it is open, the banner above replaces the push, so each alert notifies once.
 
 ## 10. Privacy and records
 
@@ -188,4 +192,6 @@ With a development build, critical alerts also arrive as push notifications; tap
 | The map is blank | The base map needs internet access. Zones, vests and cameras still need positions: a camera-only zone has no boundary to draw. |
 | A report has fewer snapshots than incidents | Snapshots are switched off for some cameras, or older than the retention period; the report states how many. |
 | No push notifications | Push needs a development build of the app with Firebase set up and Push notifications on in Settings. The app still shows alerts live while open. |
+| No banner or sound on the phone while the app is open | Check that **Alerts while the app is open** is on in Settings, that notifications are allowed for Site-Safe (or Expo Go) in the phone's settings, that the phone is not on silent or Do Not Disturb, and that the **Live** dot is green. |
+| No sound on the dashboard | Is the speaker next to the bell on? An amber dot on it means the browser is waiting for a click on the page. Only Critical and High alerts play a sound. |
 | "Live" shows Offline | The app or dashboard reconnects by itself; check the network if it stays offline. |

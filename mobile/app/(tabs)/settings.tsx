@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { Platform, ScrollView, Switch, Text, View } from 'react-native';
 
 import { Button, Card, ErrorText, Screen, styles } from '@/components/ui';
 import { C } from '@/constants/theme';
+import { useLiveAlerts } from '@/context/LiveAlerts';
 import { useSession } from '@/context/Session';
 import { api } from '@/lib/api';
 import type { Profile } from '@/lib/types';
 
 export default function Settings() {
-  const { profile, email, server, push, signOut, refreshProfile } = useSession();
+  const { profile, email, server, push, notificationsAllowed, signOut, refreshProfile } = useSession();
+  const { bannersEnabled, setBannersEnabled } = useLiveAlerts();
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -37,6 +39,33 @@ export default function Settings() {
         <Card style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.text}>Alerts while the app is open</Text>
+              <Text style={styles.faint}>
+                A banner with sound and vibration for every new alert, on any screen. Critical alerts vibrate longer.
+                This phone only.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Alerts while the app is open"
+              value={bannersEnabled}
+              onValueChange={(value) => void setBannersEnabled(value)}
+              trackColor={{ true: C.accent, false: C.border }}
+            />
+          </View>
+          {notificationsAllowed === false ? (
+            <Text style={[styles.faint, { color: C.bad }]}>
+              Notifications are blocked for Site-Safe. Allow them in the phone&apos;s settings to get banners and sound;
+              the Alerts list still updates live.
+            </Text>
+          ) : null}
+          {Platform.OS === 'web' ? (
+            <Text style={styles.faint}>Banners need the app on a phone. Here the Alerts list and its count update live.</Text>
+          ) : null}
+        </Card>
+
+        <Card style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
               <Text style={styles.text}>Push alerts</Text>
               <Text style={styles.faint}>Your account setting; it applies to every device you sign in on.</Text>
             </View>
@@ -56,7 +85,7 @@ export default function Settings() {
                 : push.reason}
           </Text>
           {push && !push.ok ? (
-            <Text style={styles.faint}>While the app is open, alerts still arrive live.</Text>
+            <Text style={styles.faint}>While the app is open, alerts still arrive live, with the banner above.</Text>
           ) : null}
         </Card>
 

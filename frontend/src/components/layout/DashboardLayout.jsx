@@ -5,6 +5,7 @@ import { useDashboardStats } from '../../hooks/useDashboardStats.js'
 import Sidebar from './Sidebar.jsx'
 import Topbar from './Topbar.jsx'
 import ConnectionToast from './ConnectionToast.jsx'
+import LiveAlertToasts from './LiveAlertToasts.jsx'
 import { pageTitle } from './navConfig.js'
 
 const COLLAPSED_KEY = 'sitesafe_sidebar_collapsed'
@@ -68,6 +69,7 @@ export default function DashboardLayout() {
         </main>
       </div>
       <ConnectionToast />
+      <LiveAlertToasts />
     </div>
   )
 }

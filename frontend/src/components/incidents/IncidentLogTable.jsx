@@ -37,6 +37,7 @@ export default function IncidentLogTable({ alerts, loading, onResolve }) {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [expandedId, setExpandedId] = useState(null)
+  const [focusedId, setFocusedId] = useState(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(25)
   const [resolvingId, setResolvingId] = useState(null)
@@ -79,6 +80,17 @@ export default function IncidentLogTable({ alerts, loading, onResolve }) {
     setSeverityFilter([])
     setTypeFilter([])
     setPage(1)
+  }
+
+  // ?alert=<id> (from a live alert card) opens that incident on its page, once it has loaded.
+  const focusId = Number(params.get('alert')) || null
+  if (focusId && focusId !== focusedId) {
+    const index = filtered.findIndex((a) => a.id === focusId)
+    if (index >= 0) {
+      setFocusedId(focusId)
+      setExpandedId(focusId)
+      setPage(Math.floor(index / pageSize) + 1)
+    }
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))

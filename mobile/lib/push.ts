@@ -3,10 +3,8 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { api } from './api';
+import { ensureAlertChannels, foregroundBehavior } from './liveAlerts';
 import { getItem, KEYS, removeItem, setItem } from './storage';
-
-// Must match ANDROID_CHANNEL_ID in backend/sitesafe/notifications.py.
-export const ANDROID_CHANNEL_ID = 'safety-alerts';
 
 export type PushStatus =
   | { ok: true; token: string }
@@ -29,13 +27,7 @@ export async function registerPush(): Promise<PushStatus> {
     return { ok: false, reason: 'Push alerts need a physical Android phone.' };
   }
   // On Android 13+ the channel must exist before the permission prompt.
-  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-    name: 'Safety alerts',
-    // eslint-disable-next-line import/namespace -- re-exported enum the import plugin cannot see
-    importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 400, 200, 400],
-    lightColor: '#ef4444',
-  });
+  await ensureAlertChannels();
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') {
     ({ status } = await Notifications.requestPermissionsAsync());
@@ -67,15 +59,13 @@ export async function unregisterPush(): Promise<void> {
   }
 }
 
-/** Show alerts as banners even while the app is open. */
+/**
+ * Show notifications as banners even while the app is open, except a push
+ * whose alert the live socket has already announced (see foregroundBehavior).
+ */
 export function configureForegroundDisplay() {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (notification) => foregroundBehavior(notification),
   });
 }
 

@@ -33,4 +33,5 @@ export const KEYS = {
   refresh: 'sitesafe.refresh',
   email: 'sitesafe.email',
   pushToken: 'sitesafe.pushToken',
+  liveBanners: 'sitesafe.liveBanners',
 } as const;

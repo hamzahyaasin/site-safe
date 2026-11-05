@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { api } from '@/lib/api';
+import { prepareLiveAlerts } from '@/lib/liveAlerts';
 import { registerPush, unregisterPush, type PushStatus } from '@/lib/push';
 import type { Profile } from '@/lib/types';
 
@@ -11,6 +12,8 @@ interface SessionValue {
   email: string | null;
   profile: Profile | null;
   push: PushStatus | null;
+  /** Whether this phone lets the app show notifications; null until asked, and in the web build. */
+  notificationsAllowed: boolean | null;
   signIn: (server: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -25,6 +28,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [push, setPush] = useState<PushStatus | null>(null);
+  const [notificationsAllowed, setNotificationsAllowed] = useState<boolean | null>(null);
 
   const refreshProfile = useCallback(async () => {
     try {
@@ -50,8 +54,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!signedIn) return;
     const t = setTimeout(refreshProfile, 0);
-    // Register this phone for alert pushes as soon as the user is signed in.
-    registerPush().then(setPush, (e) => setPush({ ok: false, reason: String(e?.message ?? e) }));
+    // Ask for notification permission once (live alerts need it in Expo Go
+    // too), then register this phone for alert pushes.
+    prepareLiveAlerts()
+      .catch(() => false)
+      .then((allowed) => {
+        setNotificationsAllowed(allowed);
+        return registerPush();
+      })
+      .then(setPush, (e) => setPush({ ok: false, reason: String(e?.message ?? e) }));
     return () => clearTimeout(t);
   }, [signedIn, refreshProfile]);
 
@@ -68,8 +79,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, signedIn, server, email, profile, push: signedIn ? push : null, signIn, signOut, refreshProfile }),
-    [ready, signedIn, server, email, profile, push, signIn, signOut, refreshProfile],
+    () => ({
+      ready,
+      signedIn,
+      server,
+      email,
+      profile,
+      push: signedIn ? push : null,
+      notificationsAllowed: signedIn ? notificationsAllowed : null,
+      signIn,
+      signOut,
+      refreshProfile,
+    }),
+    [ready, signedIn, server, email, profile, push, notificationsAllowed, signIn, signOut, refreshProfile],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

@@ -56,6 +56,7 @@ Then:
 - Open the dashboard as demo-officer.
 - Open the phone app, signed in as demo-officer with the server address `<laptop IP>:8000`.
 - Check that the dashboard shows CAM-01 **Live** on the Cameras page, and that the phone shows the green **Live** dot.
+- Click once anywhere on the dashboard so the browser allows the alert sound (the amber dot on the speaker goes away). Turn the phone's ringer on.
 - Resolve any alerts left over from setting up, so the feed starts clean.
 
 ## The demonstration (about 12 minutes)
@@ -84,7 +85,9 @@ Then:
 | The danger area does not trigger | Check it is switched on and drawn where your feet are, and that 15 s have passed since saving. |
 | There is no internet | The map has no base layer; zones, vests and cameras still show. Explain why. |
 | The phone shows Offline | Check it is on the same Wi-Fi and the API runs on `0.0.0.0`. Use the dashboard for that step. |
-| A push does not arrive | Pushes need the development build and Firebase. The app still receives alerts live while open; show that. |
+| A push does not arrive | Pushes need the development build and Firebase. While the app is open, every alert still shows a banner with sound and vibration; keep the app in front and show that. |
+| The phone shows no banner | In the app's Settings, check **Alerts while the app is open**, and allow notifications for the app (or Expo Go) in the phone's settings. Turn off silent mode. |
+| The dashboard makes no sound | Click anywhere on the page once (browsers block sound until then), and check the speaker next to the bell is on. |
 | Something else fails | Use the Event Simulator on the dashboard (it raises alerts marked SIMULATED) to keep going, and say so. |
 
 ## Likely questions

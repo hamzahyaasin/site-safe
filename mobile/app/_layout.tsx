@@ -8,6 +8,7 @@ import 'react-native-reanimated';
 
 import { C } from '@/constants/theme';
 import { LiveProvider } from '@/context/Live';
+import { LiveAlertsProvider } from '@/context/LiveAlerts';
 import { SessionProvider, useSession } from '@/context/Session';
 import { alertIdFrom, configureForegroundDisplay } from '@/lib/push';
 
@@ -25,16 +26,18 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <LiveProvider>
-        <ThemeProvider value={theme}>
-          <StatusBar style="light" />
-          <Gate />
-        </ThemeProvider>
+        <LiveAlertsProvider>
+          <ThemeProvider value={theme}>
+            <StatusBar style="light" />
+            <Gate />
+          </ThemeProvider>
+        </LiveAlertsProvider>
       </LiveProvider>
     </SessionProvider>
   );
 }
 
-/** Send signed-out users to sign-in, and open alerts from tapped pushes. */
+/** Send signed-out users to sign-in, and open alerts from tapped notifications (pushes and live banners). */
 function Gate() {
   const { ready, signedIn } = useSession();
   const segments = useSegments();

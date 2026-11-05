@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { C } from '@/constants/theme';
 import { useLive } from '@/context/Live';
+import { useLiveAlerts } from '@/context/LiveAlerts';
 
 function LiveDot() {
   const { status } = useLive();
@@ -17,6 +18,7 @@ function LiveDot() {
 }
 
 export default function TabLayout() {
+  const { openCount, criticalCount } = useLiveAlerts();
   return (
     <Tabs
       screenOptions={{
@@ -31,6 +33,10 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Alerts',
+          // Open alerts on the site; red while any is Critical, amber otherwise.
+          tabBarBadge: openCount ? (openCount > 99 ? '99+' : openCount) : undefined,
+          tabBarBadgeStyle: { backgroundColor: criticalCount ? C.bad : C.accent, color: criticalCount ? '#fff' : C.bg },
+          tabBarAccessibilityLabel: openCount ? `Alerts, ${openCount} open` : 'Alerts',
           tabBarIcon: ({ color }) => (
             <SymbolView name={{ ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }} tintColor={color} size={26} />
           ),

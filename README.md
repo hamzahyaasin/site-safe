@@ -468,6 +468,10 @@ npm test && npm run lint && npm run typecheck
 
 At sign-in, enter the backend computer's LAN address (for example `192.168.1.20:8000`). Run the backend on `0.0.0.0` and add that address to `ALLOWED_HOSTS`. The app needs no CORS entry and connects to the live socket without an Origin header, but still authenticates with its JWT.
 
+**Alerts while the app is open** need no setup and work in Expo Go. Each `alert_created` on the live socket becomes a local notification banner with sound and vibration, on any screen. Critical alerts use their own Android channel (`critical-alerts`), so they vibrate longer. Tapping the banner opens the alert, and the Alerts tab shows the open count from `dashboard/stats/`. The app asks for notification permission once after sign-in, before registering for push. A phone can switch the banners off in Settings. While they are on and the socket is live, an incoming push is not shown, because the banner has already announced that alert (`mobile/lib/liveAlerts.ts`).
+
+The web dashboard does the same for Critical and High alerts. It shows a card that opens the incident (`/incidents?alert=<id>`) and plays a tone sequence made with the Web Audio API, so no audio files are needed (`frontend/src/lib/alertSound.js`). A speaker button in the top bar mutes it per browser. Browsers allow sound only after the first click on the page.
+
 **Push notifications** go through Firebase Cloud Messaging, the same path the backend already uses. Setup:
 
 1. Create a Firebase project and add an Android app with package `com.sitesafe.mobile`.
@@ -477,7 +481,7 @@ At sign-in, enter the backend computer's LAN address (for example `192.168.1.20:
 
 A development build made before 27 October 2026 lacks the map and live-picture modules (`react-native-webview`, `react-native-svg`). Make a new one. Expo Go already includes both.
 
-The app registers the phone after sign-in and unregisters it on sign-out. Tapping a notification opens that alert. iOS and the web build receive alerts live only while open, because the backend does not send to APNs.
+The app registers the phone after sign-in and unregisters it on sign-out. Tapping a notification opens that alert. iOS and the web build receive alerts live only while open, because the backend does not send to APNs. The banners above cover that time on iOS and Android.
 
 ## Running the full stack
 

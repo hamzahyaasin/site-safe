@@ -3,7 +3,17 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { cn, initials } from '../../lib/utils.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useWebSocket } from '../../hooks/useWebSocket.js'
-import { IconBell, IconChevronDown, IconLogout, IconMenu, IconSettings, IconUser } from '../ui/icons.jsx'
+import { setAlertSoundEnabled, useAlertSound } from '../../lib/alertSound.js'
+import {
+  IconBell,
+  IconChevronDown,
+  IconLogout,
+  IconMenu,
+  IconSettings,
+  IconUser,
+  IconVolume,
+  IconVolumeOff,
+} from '../ui/icons.jsx'
 import { pageTitle } from './navConfig.js'
 
 const ROLE_LABEL = { ADMIN: 'Admin', SAFETY_OFFICER: 'Safety Officer', VIEWER: 'Viewer' }
@@ -39,6 +49,7 @@ export default function Topbar({ onOpenMobileNav }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <SoundToggle />
         <Link
           to="/incidents?status=open"
           onClick={clearUnread}
@@ -61,6 +72,35 @@ export default function Topbar({ onOpenMobileNav }) {
         <UserMenu />
       </div>
     </header>
+  )
+}
+
+/** Alert sound on/off (this browser). Amber while the browser still waits for a click to allow sound. */
+function SoundToggle() {
+  const { enabled, ready } = useAlertSound()
+  const waiting = enabled && !ready
+  const label = !enabled
+    ? 'Alert sound off'
+    : waiting
+      ? 'Alert sound on: click anywhere on the page to let the browser play it'
+      : 'Alert sound on'
+  const Icon = enabled ? IconVolume : IconVolumeOff
+  return (
+    <button
+      type="button"
+      onClick={() => setAlertSoundEnabled(!enabled)}
+      aria-pressed={enabled}
+      aria-label={label}
+      title={`${label}. Critical and High alerts play a sound.`}
+      className={cn(
+        'relative flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-zinc-800 hover:text-zinc-100',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500',
+        enabled ? 'text-zinc-400' : 'text-zinc-600',
+      )}
+    >
+      <Icon className="h-[18px] w-[18px]" />
+      {waiting ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#0f1117]" aria-hidden /> : null}
+    </button>
   )
 }
 
