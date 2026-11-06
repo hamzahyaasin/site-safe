@@ -1,0 +1,179 @@
+[
+ [
+  "Officer issues hot-work permit",
+  true,
+  201
+ ],
+ [
+  "Permitted fire stored LOW, covered, linked",
+  true,
+  "FIRE e2e \u2014 within hot-work permit #1 (Welding e2e), valid until 11:26 UTC; logged without notification"
+ ],
+ [
+  "Growing permitted fire escalates to new CRITICAL alert",
+  true,
+  "FIRE e2e \u2014 fire is growing (flame area up 70%), so hot-work permit #1 (Welding e2e) does not cover it; escalates alert #1"
+ ],
+ [
+  "Unpermitted fire CRITICAL",
+  true,
+  "CRITICAL"
+ ],
+ [
+  "Escalation of an already-CRITICAL fire not stored twice",
+  true,
+  {
+   "status": "suppressed",
+   "alert_type": "FIRE",
+   "reason": "This fire was already reported as uncovered and CRITICAL."
+  }
+ ],
+ [
+  "Admin tags Workshop as hot-work area",
+  true,
+  200
+ ],
+ [
+  "Smoke in tagged zone LOW and covered",
+  true,
+  "SMOKE e2e \u2014 Workshop is tagged for hot work (standing zone permission, not a time-bound permit); logged without notification"
+ ],
+ [
+  "Admin routes FALL notifications to Safety Officers",
+  true,
+  {
+   "id": 6,
+   "zone": null,
+   "zone_name": "Global",
+   "alert_type": "FALL",
+   "is_enabled": true,
+   "threshold_seconds": 0,
+   "notify_email": true,
+   "notify_push": true,
+   "notify_roles": [
+    "SAFETY_OFFICER"
+   ],
+   "updated_at": "2026-11-06T09:26:00.839932Z"
+  }
+ ],
+ [
+  "Officer cannot change routing",
+  true,
+  403
+ ],
+ [
+  "Zone-specific rule created through the API",
+  true,
+  {
+   "id": 11,
+   "zone": 2,
+   "zone_name": "Bay B",
+   "alert_type": "INACTIVITY",
+   "is_enabled": true,
+   "threshold_seconds": 120,
+   "notify_email": true,
+   "notify_push": true,
+   "notify_roles": [],
+   "updated_at": "2026-11-06T09:26:00.858417Z"
+  }
+ ],
+ [
+  "Admin creates a Bay B shift",
+  true,
+  201
+ ],
+ [
+  "PPE in Bay A outside every shift not stored (202)",
+  true,
+  {
+   "status": "suppressed",
+   "alert_type": "PPE_VIOLATION",
+   "reason": "No shift covers this zone now."
+  }
+ ],
+ [
+  "FALL in Bay A outside shifts still stored",
+  true,
+  201
+ ],
+ [
+  "Admin creates a 24-hour whole-site shift",
+  true,
+  {
+   "id": 2,
+   "name": "Whole site 24 h",
+   "days_of_week": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "start_time": "00:00:00",
+   "end_time": "00:00:00",
+   "zone": null,
+   "zone_name": null,
+   "break_threshold_minutes": 15,
+   "is_active": true,
+   "crosses_midnight": true,
+   "duration_minutes": 1440,
+   "is_running": true,
+   "timezone": "UTC",
+   "created_at": "2026-11-06T09:26:00.908630Z",
+   "updated_at": "2026-11-06T09:26:00.908633Z"
+  }
+ ],
+ [
+  "PPE in Bay A inside the shift stored",
+  true,
+  201
+ ],
+ [
+  "Officer cannot create shifts",
+  true,
+  403
+ ],
+ [
+  "Worker registered",
+  true,
+  201
+ ],
+ [
+  "Timeline shows an away break and an idle break",
+  true,
+  "breaks=[('away', '06:36', '08:26'), ('idle', '08:36', '08:56')], break_minutes=130.0"
+ ],
+ [
+  "Zone utilisation reports Bay A worker-minutes",
+  true,
+  "Bay A 70.0 min, 1 worker(s)"
+ ],
+ [
+  "Shift summary counts the worker, minutes, breaks and alerts",
+  true,
+  {
+   "workers_present": 1,
+   "attended_minutes": 70.0,
+   "idle_minutes": 20.0,
+   "break_minutes": 130.0,
+   "alerts_total": 6
+  }
+ ],
+ [
+  "Shift totals equal the timeline",
+  true,
+  "shift 70.0/130.0 vs timeline 70.0/130.0"
+ ],
+ [
+  "Safety-performance PDF generated",
+  true,
+  200
+ ],
+ [
+  "PDF contains the shift summary and breaks",
+  true,
+  "8599 bytes"
+ ]
+]

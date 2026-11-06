@@ -1,0 +1,18 @@
+
+> sitesafe-mobile@1.0.0 lint
+> eslint .
+
+
+> sitesafe-mobile@1.0.0 typecheck
+> tsc --noEmit
+
+
+> sitesafe-mobile@1.0.0 test
+> jest --ci
+
+
+Test Suites: 7 passed, 7 total
+Tests:       75 passed, 75 total
+Snapshots:   0 total
+Time:        0.524 s, estimated 1 s
+Ran all test suites.

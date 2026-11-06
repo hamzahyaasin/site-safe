@@ -1,0 +1,30 @@
+Creating test database for alias 'default'...
+......................................................................Push delivery failed for alert 60
+Traceback (most recent call last):
+  File "/Users/hamza/code/site-safe/backend/alerts/notify.py", line 85, in deliver
+    send_push_notification(
+    ~~~~~~~~~~~~~~~~~~~~~~^
+        [u.id for u in users],
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        {"alert_id": alert.id, "alert_type": alert.alert_type, "severity": alert.severity},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: down
+.......................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 333 tests in 25.079s
+
+OK
+Destroying test database for alias 'default'...
+Found 333 test(s).
+System check identified no issues (0 silenced).

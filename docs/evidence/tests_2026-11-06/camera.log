@@ -1,0 +1,8 @@
+.........................................................../Users/hamza/code/site-safe/ai-module/test_inference_config.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/gt/ztb0x4351f33ds0b7wks6svm0000gn/T/tmpydhpw_rs/events.jsonl' mode='r' encoding='UTF-8'>
+  (line,) = open(path).read().splitlines()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..........................................................................................................
+----------------------------------------------------------------------
+Ran 165 tests in 0.166s
+
+OK

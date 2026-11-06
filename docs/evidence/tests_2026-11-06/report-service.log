@@ -1,0 +1,47 @@
+
+> report-service@1.0.0 test
+> node --test test/*.test.js
+
+(node:76278) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ validation (15.727625ms)
+✔ generates a PDF and passes the period and time zone to the API (78.981292ms)
+✔ evidence snapshots are fetched with the user's token, and only when asked for (23.16775ms)
+✔ upstream API failures are reported with their status (2.973375ms)
+(node:76279) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reads the size of a JPEG and rejects anything else (2.856167ms)
+✔ incident evidence: critical first, then newest; simulated and snapshot-less alerts never (0.373292ms)
+✔ zone evidence: at most two per zone, zones in order, unattributed last (0.360834ms)
+✔ a snapshot that cannot be fetched or read is left out, not fatal (0.349583ms)
+✔ incident report: numbered figures, captions, and the log points to them (14.893917ms)
+✔ the report says what is missing instead of hiding it (1.907708ms)
+✔ safety report: evidence by zone names the zone in each caption (3.77575ms)
+✔ figures are embedded as images in DOCX and PDF (75.141917ms)
+✔ a snapshot is only ever fetched from the API host, so the token stays there (0.553ms)
+✔ day keys follow the report time zone (12.147459ms)
+✔ incident metrics exclude simulated alerts from figures but keep them in the log (0.258417ms)
+✔ compliance metrics attribute zones and count violation-free days (1.3925ms)
+✔ empty period gives zeros, not optimistic percentages (0.342375ms)
+✔ a gas monitor alert names its zone and is not an unidentified person (0.446708ms)
+✔ shift runs are ordered by start and totalled per shift (0.113208ms)
+✔ shift totals reconcile with the daily attendance they are clipped from (0.8ms)
+(node:76281) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ both report types render to DOCX and PDF (122.289584ms)
+✔ compliance report states its method and has no compliance percentage (1.23675ms)
+✔ daily attendance rows show carried-over and open sessions honestly (0.848333ms)
+✔ shift summaries list each run with its hours, figures and alerts (1.857ms)
+✔ a period with no shifts says so (9.536ms)
+✔ long incident logs paginate and disclose truncation (185.344833ms)
+✔ the log count reads as English (0.594833ms)
+✔ empty period renders (2.649834ms)
+✔ pdf text is restricted to encodable characters (0.085375ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 574.978833
