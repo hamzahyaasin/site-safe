@@ -127,11 +127,11 @@
         <mxCell id="c39" value="candidate threshold 0.15" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c7">
           <mxGeometry x="3.8" y="38.0" width="108.2" height="9.4" as="geometry" />
         </mxCell>
-        <mxCell id="c40" value="Apple M4 GPU: 15.7 FPS with" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c7">
-          <mxGeometry x="3.8" y="51.7" width="132.4" height="9.8" as="geometry" />
+        <mxCell id="c40" value="Apple M4 GPU: 16.1 FPS with" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c7">
+          <mxGeometry x="3.8" y="51.7" width="132.5" height="9.8" as="geometry" />
         </mxCell>
-        <mxCell id="c41" value="all detectors (Table 5.5)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c7">
-          <mxGeometry x="3.8" y="65.6" width="103.1" height="9.8" as="geometry" />
+        <mxCell id="c41" value="all detectors (Table 5.4)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c7">
+          <mxGeometry x="3.8" y="65.6" width="103.2" height="9.8" as="geometry" />
         </mxCell>
         <mxCell id="c42" value="Dashed: finding that limits what the test score can claim (Section 5.5)." style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#4b5563;fontStyle=2;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="310.1" y="138.2" width="297.9" height="9.9" as="geometry" />

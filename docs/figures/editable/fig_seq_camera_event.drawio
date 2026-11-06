@@ -232,8 +232,8 @@
         <mxCell id="c52" value="on commit: push / e-mail per rule" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="348.5" y="296.4" width="146.1" height="9.8" as="geometry" />
         </mxCell>
-        <mxCell id="c53" value="201 stored | 200 duplicate | 202 suppressed" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
-          <mxGeometry x="118.1" y="322.3" width="194.3" height="9.8" as="geometry" />
+        <mxCell id="c53" value="201 stored | 200 duplicate | 202 rule off" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="118.1" y="322.3" width="173.7" height="9.8" as="geometry" />
         </mxCell>
         <mxCell id="c54" value="delete from outbox" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="131.5" y="351.5" width="84.8" height="9.4" as="geometry" />

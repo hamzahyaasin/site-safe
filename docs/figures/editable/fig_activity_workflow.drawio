@@ -283,8 +283,8 @@
         <mxCell id="c68" value="Rule enabled?" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c18">
           <mxGeometry x="29.7" y="13.5" width="65.3" height="9.4" as="geometry" />
         </mxCell>
-        <mxCell id="c69" value="Set severity; FIRE/SMOKE&#10;checks hot-work permit" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c21">
-          <mxGeometry x="7.8" y="6.9" width="120.7" height="18.9" as="geometry" />
+        <mxCell id="c69" value="Set severity; FIRE/SMOKE:&#10;permit, zone tag, growth" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c21">
+          <mxGeometry x="6.4" y="6.9" width="123.5" height="18.9" as="geometry" />
         </mxCell>
         <mxCell id="c70" value="Store alert once per event;&#10;update attendance" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.6;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c22">
           <mxGeometry x="8.5" y="6.9" width="119.3" height="18.9" as="geometry" />

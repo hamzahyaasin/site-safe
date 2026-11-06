@@ -146,7 +146,7 @@ def component_view():
         "Fire/smoke: every 5th frame",
         "QR badge decoding + identity tracks",
         "Proximity, inactivity, fall, fire trackers",
-        "Camera rules (polled every 60 s)",
+        "Camera rules (polled every 15 s)",
         "Event outbox (SQLite, retry ≤ 30 s)",
         "Attendance sightings, idle start/end",
     ], kind="edge")
@@ -233,10 +233,12 @@ ERD_FIELDS = {
     "Worker": ("workers", ["id", "name", "role", "zone_id", "badge_code", "last_seen_at", "is_active"]),
     "SmartVest": ("smart_vests", ["id", "vest_id", "worker_id", "battery_level", "latitude", "longitude", "sos_active", "last_seen"]),
     "ActivityLog": ("activity_logs", ["id", "worker_id", "zone_id", "action", "timestamp", "metadata"]),
-    "Zone": ("zones", ["id", "name", "risk_level", "boundaries", "camera_ids", "max_occupancy"]),
+    "Zone": ("zones", ["id", "name", "risk_level", "boundaries", "camera_ids", "max_occupancy", "hot_work_allowed"]),
+    "Shift": ("shifts", ["id", "name", "days_of_week", "start_time", "end_time", "zone_id", "break_threshold_minutes"]),
+    "GasMonitor": ("gas_monitors", ["id", "monitor_id", "zone_id", "gas_ppm", "is_online", "last_seen"]),
     "HotWorkPermit": ("hot_work_permits", ["id", "zone_id", "description", "starts_at", "ends_at", "issued_by_id", "revoked_at"]),
-    "Alert": ("alerts", ["id", "alert_type", "severity", "source", "worker_id", "camera_id", "hot_work_permit_id", "confidence", "event_id", "is_resolved"]),
-    "AlertConfig": ("alert_config", ["id", "zone_id", "alert_type", "is_enabled", "threshold_seconds", "notify_push", "notify_email"]),
+    "Alert": ("alerts", ["id", "alert_type", "severity", "source", "worker_id", "camera_id", "hot_work_permit_id", "hot_work_covered", "confidence", "event_id", "is_resolved"]),
+    "AlertConfig": ("alert_config", ["id", "zone_id", "alert_type", "is_enabled", "threshold_seconds", "notify_push", "notify_email", "notify_roles"]),
     "Detection": ("detections", ["id", "camera_id", "worker_id", "class_name", "confidence", "bbox"]),
     "Report": ("reports", ["id", "report_type", "file_format", "date_from", "date_to", "includes_evidence", "created_by_id"]),
     # Cameras are identified by camera_id strings shared with zones and alerts, not foreign keys.
@@ -257,7 +259,7 @@ def erd():
         ["UserPreferences", "FCMToken", "Report", "ServiceToken"],
         ["User", "HotWorkPermit", "Alert"],
         ["Zone", "Worker", "ActivityLog"],
-        ["AlertConfig", "SmartVest", "Detection", "Camera", "CameraArea"],
+        ["AlertConfig", "Shift", "GasMonitor", "SmartVest", "Detection", "Camera", "CameraArea"],
     ]
     width, gap_x, gap, row = 1.36, 0.3, 0.26, 0.145
     col_x = [0.05 + i * (width + gap_x) for i in range(len(columns))]
@@ -328,7 +330,7 @@ def erd():
 def camera_classes():
     spec = [
         ("event_outbox", "EventOutbox", ["enqueue", "deliver_due", "stats"], "SQLite queue, retry ≤ 30 s, dead letters"),
-        ("inference", "CameraRules", ["refresh", "enabled", "threshold"], "dashboard rules polled every 60 s"),
+        ("inference", "CameraRules", ["refresh", "enabled", "threshold"], "dashboard rules polled every 15 s"),
         ("identity", "QrDecoder", ["decode"], "OpenCV QR → SSW1 badge payloads"),
         ("identity", "IdentityTracker", ["update", "identify", "identify_box"], "badge ↔ person; ambiguous = unknown"),
         ("inference", "SightingThrottle", ["due"], "≤ 1 sighting per badge per minute"),
@@ -421,7 +423,7 @@ def sequence_camera():
         (4, 5, "on commit: group_send alert_created"),
         (5, 6, "WebSocket message"),
         (4, 7, "on commit: push / e-mail per rule"),
-        (2, 1, "201 stored | 200 duplicate | 202 suppressed", True),
+        (2, 1, "201 stored | 200 duplicate | 202 rule off", True),
         (1, 1, "delete from outbox"),
     ]
     sequence(names, steps, "fig_seq_camera_event.png",
@@ -484,7 +486,7 @@ def training_pipeline():
         f"P {metrics['precision']:.3f}  R {metrics['recall']:.3f}"], kind="client")
     use = d.box(4.85, 0.28, 1.5, 0.9, "models/sitesafe_v5.pt", [
         "PyTorch weights, every frame", "candidate threshold 0.15",
-        "Apple M4 GPU: 15.7 FPS with", "all detectors (Table 5.5)"], kind="edge")
+        "Apple M4 GPU: 16.1 FPS with", "all detectors (Table 5.4)"], kind="edge")
     d.arrow(mid(data, "r"), mid(train, "l", 0.43))
     d.arrow(mid(train, "r", 0.43), mid(ev, "l"))
     d.arrow(mid(ev, "r"), mid(use, "l"))
@@ -574,7 +576,7 @@ def activity_workflow():
     validate = activity_node(d, cx[2], y(8), "Authenticate device;\nvalidate payload")
     enabled = decision(d, cx[2], y(9), "Rule enabled?")
     stop = terminal(d, cx[2] + 0.98, y(9), end=True)
-    severity = activity_node(d, cx[2], y(10), "Set severity; FIRE/SMOKE\nchecks hot-work permit")
+    severity = activity_node(d, cx[2], y(10), "Set severity; FIRE/SMOKE:\npermit, zone tag, growth")
     store = activity_node(d, cx[2], y(11), "Store alert once per event;\nupdate attendance")
     live = activity_node(d, cx[3], y(11), "Alert shown live;\npush and e-mail per rule", kind="client")
     review = activity_node(d, cx[3], y(12), "Officer reviews alert\nand snapshot; acts on site", kind="client")
@@ -867,7 +869,7 @@ def activity_pipeline():
     xs = [0.1, 2.35, 4.6]
     metrics = [
         ("Activity tracking", ["zone entry and exit times,", "time spent per zone"], "edge"),
-        ("Break detection", ["stationary > 15 min (default)", "or out of the assigned zone"], "client"),
+        ("Break detection", ["idle > 15 min (default), or away", "between sessions in a shift"], "client"),
         ("Inactivity monitoring", ["no movement for the timeout:", "possible injury or distress"], "client"),
     ]
     outputs = [

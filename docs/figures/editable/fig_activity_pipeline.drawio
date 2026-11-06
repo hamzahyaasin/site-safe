@@ -145,11 +145,11 @@
         <mxCell id="c36" value="Break detection" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=8.8;fontColor=#c2410c;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c14">
           <mxGeometry x="37.3" y="5.9" width="88.5" height="13.1" as="geometry" />
         </mxCell>
-        <mxCell id="c37" value="stationary &gt; 15 min (default)" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c14">
-          <mxGeometry x="20.4" y="23.9" width="122.4" height="9.8" as="geometry" />
+        <mxCell id="c37" value="idle &gt; 15 min (default), or away" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c14">
+          <mxGeometry x="14.3" y="23.8" width="134.7" height="9.9" as="geometry" />
         </mxCell>
-        <mxCell id="c38" value="or out of the assigned zone" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c14">
-          <mxGeometry x="22.3" y="37.8" width="118.6" height="9.8" as="geometry" />
+        <mxCell id="c38" value="between sessions in a shift" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c14">
+          <mxGeometry x="22.7" y="38.0" width="117.8" height="9.4" as="geometry" />
         </mxCell>
         <mxCell id="c39" value="Break record" style="text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=8.8;fontColor=#047857;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c15">
           <mxGeometry x="44.6" y="5.9" width="74.0" height="13.1" as="geometry" />

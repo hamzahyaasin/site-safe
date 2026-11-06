@@ -145,7 +145,7 @@
         <mxCell id="c38" value="Proximity, inactivity, fall, fire trackers" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c6">
           <mxGeometry x="3.8" y="79.5" width="156.5" height="9.9" as="geometry" />
         </mxCell>
-        <mxCell id="c39" value="Camera rules (polled every 60 s)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c6">
+        <mxCell id="c39" value="Camera rules (polled every 15 s)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c6">
           <mxGeometry x="3.8" y="93.7" width="142.4" height="9.4" as="geometry" />
         </mxCell>
         <mxCell id="c40" value="Event outbox (SQLite, retry ≤ 30 s)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=7.5;fontColor=#1f2937;fontStyle=0;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="c6">

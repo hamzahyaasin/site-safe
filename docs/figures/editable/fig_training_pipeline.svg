@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-10-27T15:04:27.327225</dc:date>
+    <dc:date>2026-11-06T09:27:15.105036</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ Q 5.112 68.8536 5.112 66.0816
 L 5.112 20.6208 
 Q 5.112 17.8488 7.902 17.8488 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #ecfdf5; stroke: #047857; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #ecfdf5; stroke: #047857; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 7.902 74.3976 
@@ -53,7 +53,7 @@ Q 5.112 124.2936 5.112 121.5216
 L 5.112 77.1696 
 Q 5.112 74.3976 7.902 74.3976 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #fafafa; stroke-dasharray: 2.7,1.8; stroke-dashoffset: 0; stroke: #9ca3af; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #fafafa; stroke-dasharray: 2.7,1.8; stroke-dashoffset: 0; stroke: #9ca3af; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 97.182 17.8488 
@@ -66,7 +66,7 @@ Q 94.392 77.1696 94.392 74.3976
 L 94.392 20.6208 
 Q 94.392 17.8488 97.182 17.8488 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #eef2ff; stroke: #4338ca; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #eef2ff; stroke: #4338ca; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 186.462 17.8488 
@@ -79,7 +79,7 @@ Q 183.672 68.8536 183.672 66.0816
 L 183.672 20.6208 
 Q 183.672 17.8488 186.462 17.8488 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #fff7ed; stroke: #c2410c; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #fff7ed; stroke: #c2410c; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 275.742 17.8488 
@@ -92,47 +92,47 @@ Q 272.952 68.8536 272.952 66.0816
 L 272.952 20.6208 
 Q 272.952 17.8488 275.742 17.8488 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #e0f2fe; stroke: #0369a1; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #e0f2fe; stroke: #0369a1; stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 85.901572 43.359443 
 Q 89.924323 43.39275 93.052677 43.418651 
-" clip-path="url(#p6858e8752a)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
     <path d="M 90.264364 41.995517 
 L 93.052677 43.418651 
 L 90.241182 44.795421 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="patch_8">
     <path d="M 175.181572 43.426117 
 Q 179.204323 43.39281 182.332677 43.366909 
-" clip-path="url(#p6858e8752a)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
     <path d="M 179.521182 41.990139 
 L 182.332677 43.366909 
 L 179.544364 44.790043 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
     <path d="M 264.461572 43.3512 
 Q 268.484323 43.3512 271.612646 43.3512 
-" clip-path="url(#p6858e8752a)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: none; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
     <path d="M 268.812646 41.9512 
 L 271.612646 43.3512 
 L 268.812646 44.7512 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #4b5563; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="patch_10">
     <path d="M 45.288 69.29647 
 Q 45.288 71.623025 45.288 73.055152 
-" clip-path="url(#p6858e8752a)" style="fill: none; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: none; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
     <path d="M 46.688 70.255152 
 L 45.288 73.055152 
 L 43.888 70.255152 
 z
-" clip-path="url(#p6858e8752a)" style="fill: #4b5563; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#p63fbbfd827)" style="fill: #4b5563; stroke-dasharray: 2.4,1.6; stroke-dashoffset: 0; stroke: #4b5563; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_1">
     <text style="font-weight: 700; font-size: 7px; font-family: 'Arial'; text-anchor: middle; fill: #4b5563" x="45.288" y="10.238531" transform="rotate(-0 45.288 10.238531)">Data</text>
@@ -219,10 +219,10 @@ z
     <text style="font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="276.858" y="44.521687" transform="rotate(-0 276.858 44.521687)">candidate threshold 0.15</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="276.858" y="52.594612" transform="rotate(-0 276.858 52.594612)">Apple M4 GPU: 15.7 FPS with</text>
+    <text style="font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="276.858" y="52.594612" transform="rotate(-0 276.858 52.594612)">Apple M4 GPU: 16.1 FPS with</text>
    </g>
    <g id="text_30">
-    <text style="font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="276.858" y="60.6006" transform="rotate(-0 276.858 60.6006)">all detectors (Table 5.5)</text>
+    <text style="font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="276.858" y="60.6006" transform="rotate(-0 276.858 60.6006)">all detectors (Table 5.4)</text>
    </g>
    <g id="text_31">
     <text style="font-style: italic; font-size: 5.6px; font-family: 'Arial'; text-anchor: start; fill: #4b5563" x="184.23" y="87.344625" transform="rotate(-0 184.23 87.344625)">Dashed: finding that limits what the test score can claim (Section 5.5).</text>
@@ -230,7 +230,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p6858e8752a">
+  <clipPath id="p63fbbfd827">
    <rect x="2.88" y="2.88" width="357.12" height="124.74"/>
   </clipPath>
  </defs>
