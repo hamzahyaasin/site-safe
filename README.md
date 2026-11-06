@@ -161,18 +161,30 @@ The first evidence opens a session. The session closes once the worker has not b
 
 Camera events carry the time they happened, so the outbox can deliver them late without distorting the records. Simulator data never enters attendance. The Workers page shows each worker's day as a timeline, and the safety-performance report lists attendance per worker and per day. Workers with no vest and no readable badge have no attendance evidence; they are shown as unknown, never as absent.
 
+### Shifts, breaks and zone utilisation
+
+Admins set shift schedules on the Zones page (Shifts) or in the mobile app (`/admin/shifts`): a name, the days it starts on, start and end time in the site's `TIME_ZONE` (an end not after the start ends the next day), an optional zone (empty means the whole site) and a break threshold (default 15 minutes, 1 to 240).
+
+- **Monitoring windows.** Once any shift is active, a PPE violation, vehicle proximity or inactivity alert from a camera is stored only while a shift covers its zone (that zone's shift or a whole-site shift). Outside shift hours the camera is answered `202 suppressed`, like an alert type switched off, so its outbox clears. SOS, fire, smoke, gas, fall, zone breach and danger-area alerts are always stored. With no active shift, every alert is stored, as before. The rule lives in `backend/workers/monitoring.py`.
+- **Breaks.** Worked out from the attendance records (`backend/workers/timeline.py`), not stored. A break is an idle period at least the threshold long, or a gap between two sessions that starts and ends within one run of a shift applying to the worker and lasts at least the threshold. A shift applies to a worker when it covers the whole site or their assigned zone; with no shift, idle breaks use 15 minutes and there are no away breaks. A session only closes after `CHECKOUT_AFTER_MINUTES` without evidence, so shorter absences never show as gaps. Timelines return them as `breaks` and `break_minutes`.
+- **Zone utilisation.** The dashboard's site map has a *Zone utilisation* view: zones shaded by the worker-minutes recorded in them today, over 7 days or over 30 days. These come from the same zone visits as the timelines, and simulated visits are left out.
+- **Shift summaries.** The safety-performance report has one row per shift run: workers present, time on site, idle and break minutes (the timeline figures clipped to the shift) and alerts by type.
+
 ### Fire and smoke detection, hot-work permits
 
 The camera pipeline runs a fire/smoke detector when `ai-module/models/fire_smoke.pt` exists. Train it with `ai-module/fire/train_fire_smoke_colab.ipynb`, or with `ai-module/fire/train_fire_smoke_kaggle.ipynb`, which runs unattended as a Kaggle *Save & Run All* version and stops before the 12-hour session limit, on a dataset you are licensed to use. The current weights (D-Fire, YOLO11s) and their held-out metrics are in `ai-module/models/fire_smoke_v1_export/`. If your copy of D-Fire is the Parquet mirror (for example on Hugging Face), convert it first with `python fire/unpack_parquet_dataset.py --parquet <folder> --out fire/datasets/D-Fire --classes smoke,fire`. To train on this machine instead, run `python fire/train_fire_local.py --data fire/datasets/fire_v1/data.yaml --hours 9 --install`, which uses the same recipe and writes the same export folder. Prepare the dataset with `ai-module/fire/prepare_fire_dataset.py`, which remaps classes, keeps clip frames in one split, keeps negatives, and leaves out images with broken labels. An alert needs fire or smoke to persist for 2 s (`--fire-persistence`). Afterwards the camera stays quiet until the scene has been clear for 30 s.
+
+The camera also checks whether a fire is growing. The fire model runs on every fifth frame, so it measures the flame area (the union of the fire boxes, as a share of the frame) over the last 30 fire-model samples, about 150 frames or 5–6 s. The fire is growing when the median area of the newest 10 samples is more than 1.5 times the median of the oldest 10. A welding torch flickers but does not grow. The event carries `growing` and `growth_ratio`. If a fire starts growing after it was first reported, the camera sends one more event for it. Smoke is not checked for growth.
 
 The server sets the severity:
 
 | Situation | FIRE | SMOKE |
 |---|---|---|
-| No active hot-work permit for the camera's zone | Critical | High |
-| Active permit (Zones page) | Medium, linked to the permit | Low, linked to the permit |
+| No hot-work cover in the camera's zone | Critical, notified | High, notified |
+| Active hot-work permit, or zone tagged *Hot work allowed* (Zones page) | Low, linked to the permit, not pushed or e-mailed | Low, not pushed or e-mailed |
+| Fire growing, with or without cover | Critical, notified, still linked to any permit | (no growth check) |
 
-A permit never hides fire, and FIRE alerts cannot be disabled in Settings. Safety Officers issue permits for up to 12 hours and can revoke them early. Set `TIME_ZONE` (for example `Asia/Karachi`) so permit times written into alerts use local time.
+A permit never hides fire, and FIRE alerts cannot be disabled in Settings. A covered alert is still stored and shown live, marked *Covered · not notified*. A fire that grows after a covered alert is a new Critical alert that names the alert it escalates. The covered alert stays as the record of the permitted work. The *Hot work allowed* tag is a standing permission for a workshop or welding bay. Only an Admin can set it. Safety Officers issue permits for up to 12 hours and can revoke them early. Set `TIME_ZONE` (for example `Asia/Karachi`) so permit times written into alerts use local time.
 
 ### QR worker badges
 
@@ -189,7 +201,7 @@ The camera sends the snapshot base64-encoded in the JSON body (`snapshot`), not 
 Privacy controls:
 
 - **Turn snapshots off.** Do it at the camera with `--no-snapshots` or `SITESAFE_SNAPSHOTS=0`, and the image never leaves the host. Do it at the server with `ALERT_SNAPSHOTS_ENABLED=False`, and incoming images are discarded. Either way, the confidence and model version are still recorded.
-- **Retention.** `python manage.py purge_alert_snapshots` deletes images older than `ALERT_SNAPSHOT_RETENTION_DAYS` (default 30). It keeps the alerts themselves. Add `--days N` to override the period, or `--dry-run` to only count. Schedule it daily, for example with cron: `0 3 * * * cd /app && python manage.py purge_alert_snapshots`. Deleting an alert also deletes its image.
+- **Retention.** `run_presence_monitor` deletes images older than `ALERT_SNAPSHOT_RETENTION_DAYS` (default 30) when it starts and then once every 24 hours (`--snapshot-purge-hours`), so no cron entry is needed. If a purge fails, it tries again after an hour. The alerts themselves are kept. To purge by hand, run `python manage.py purge_alert_snapshots`. Add `--days N` to override the period, or `--dry-run` to only count. Deleting an alert also deletes its image.
 
 ### Worker location and zone head counts
 
@@ -234,6 +246,10 @@ A danger area is a polygon drawn on one camera's picture, such as a crane's swin
 - **Display.** The live view outlines every area in amber and fills it red while someone is inside, with a "DANGER AREA – name" banner.
 
 Danger-area alerts apply to anyone, badged or not. The Danger area rule on the Settings page (Alert Configuration) switches them all off, or changes how they are notified.
+
+### Notification routing
+
+Each alert rule on the Settings page (Alert Configuration → Edit) chooses push, e-mail, and which roles get them: every role, or any of Admin, Safety Officer and Viewer. The API field is `notify_roles` on `/api/v1/alert-config/`. It is a list of role values, and an empty list means every role, which is the default. A zone's own rule overrides the global rule. Each user's push and e-mail switches still apply within the chosen roles. Superusers and accounts with the legacy admin flag count as Admin.
 
 ### Report service
 
@@ -286,7 +302,7 @@ Copy `backend/.env.example` to `backend/.env`:
 | `FIREBASE_CREDENTIALS_PATH` | Service-account JSON enabling push | *(push disabled)* |
 | `MQTT_BROKER_HOST` / `MQTT_PORT` / `MQTT_USERNAME` / `MQTT_PASSWORD` | Vest telemetry broker | `localhost` / `1883` |
 | `ALERT_SNAPSHOTS_ENABLED` | Store camera snapshots sent with alerts | `True` |
-| `ALERT_SNAPSHOT_RETENTION_DAYS` | Age after which `purge_alert_snapshots` deletes snapshots | `30` |
+| `ALERT_SNAPSHOT_RETENTION_DAYS` | Age after which snapshots are deleted (daily by `run_presence_monitor`, or `purge_alert_snapshots`) | `30` |
 | `ALERT_SNAPSHOT_MAX_BYTES` | Largest snapshot accepted, in bytes | `524288` |
 | `LIVE_VIEW_ENABLED` | Relay camera live views to the Cameras page | `True` |
 | `MEDIA_ROOT` | Where uploaded files (alert snapshots) are stored | `backend/media` |
@@ -587,8 +603,11 @@ Run them on the demo machine with the configuration you will present. Prefer a s
 | `GET` | `/api/v1/camera-frames/latest/?camera_id=` | Safety Officer | The camera's latest live-view JPEG (404 if none in the last 30 s) |
 | `WS` | `/ws/cameras/?token=<access>` | Safety Officer | Live frames: binary `camera_id`, newline, JPEG |
 | `POST` | `/api/v1/camera-activity/` | Camera token | Badge sighting / idle start / idle end with `occurred_at` |
-| `GET` | `/api/v1/activity/timeline/?worker_id=&date=&tz=` | JWT | One worker's day: sessions, idle, zone visits, totals |
-| `GET` | `/api/v1/activity/daily/?start_date=&end_date=&tz=` | JWT | Per-worker daily attendance (max 31 days) |
+| `GET` | `/api/v1/activity/timeline/?worker_id=&date=&tz=` | JWT | One worker's day: sessions, idle, breaks, zone visits, shift runs, totals |
+| `GET` | `/api/v1/activity/daily/?start_date=&end_date=&tz=` | JWT | Per-worker daily attendance with break totals (max 31 days) |
+| `GET` | `/api/v1/activity/zone-utilisation/?start_date=&end_date=&tz=` | JWT | Worker-minutes per zone over the period (max 31 days) |
+| `GET/POST/PATCH/DELETE` | `/api/v1/shifts/` | JWT read, Admin write | Shift schedules (`name`, `days_of_week` 0=Mon, `start_time`, `end_time`, `zone`, `break_threshold_minutes`, `is_active`) |
+| `GET` | `/api/v1/shifts/summary/?start_date=&end_date=` | JWT | One row per run of each active shift starting on those site-local days (max 31 days) |
 | `WS` | `/ws/dashboard/?token=<access>` | JWT | Live `alert_created/updated/resolved`, `vest_updated`, `worker_status_update`, `zone_updated`, `camera_updated` |
 | `GET/POST/…` | `/api/workers/` | JWT | Worker CRUD |
 | — | `/admin/` | Staff | Django admin |
