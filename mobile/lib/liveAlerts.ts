@@ -69,6 +69,24 @@ export function liveAlertContent(alert: Alert): Notifications.NotificationConten
   };
 }
 
+/**
+ * Whether an alert_created should get a banner: a new, open alert not yet
+ * announced. Fire or smoke covered by hot work is listed but not announced,
+ * matching the server, which sends no push or e-mail for it.
+ */
+export function shouldAnnounce(alert: Alert | null | undefined, announced: readonly number[]): boolean {
+  if (!alert?.id || alert.is_resolved || alert.hot_work_covered) return false;
+  return !announced.includes(alert.id);
+}
+
+/** The note shown on an alert covered by hot work, or null. */
+export function hotWorkNote(alert: Pick<Alert, 'hot_work_covered' | 'hot_work_permit'>): string | null {
+  if (!alert.hot_work_covered) return null;
+  return alert.hot_work_permit
+    ? `Covered by hot-work permit #${alert.hot_work_permit} · not notified`
+    : 'Covered by the zone’s hot-work tag · not notified';
+}
+
 /** Show a banner, with sound and vibration, for an alert that just arrived over the live socket. */
 export async function presentLiveAlert(alert: Alert): Promise<void> {
   const channelId = alert.severity === 'CRITICAL' ? CRITICAL_CHANNEL_ID : ANDROID_CHANNEL_ID;

@@ -1,4 +1,4 @@
-import { foregroundBehavior, liveAlertContent, setLiveBannersCover } from '@/lib/liveAlerts';
+import { foregroundBehavior, hotWorkNote, liveAlertContent, setLiveBannersCover, shouldAnnounce } from '@/lib/liveAlerts';
 import type { Alert } from '@/lib/types';
 
 jest.mock('expo-notifications', () => ({}));
@@ -57,4 +57,20 @@ test('a live banner (local notification) is always shown with sound', () => {
   expect(local.shouldShowBanner).toBe(true);
   expect(local.shouldPlaySound).toBe(true);
   expect(foregroundBehavior(notification({ channelId: 'critical-alerts' })).shouldShowBanner).toBe(true);
+});
+
+test('new open alerts are announced once', () => {
+  expect(shouldAnnounce(alert(), [])).toBe(true);
+  expect(shouldAnnounce(alert(), [7])).toBe(false);
+  expect(shouldAnnounce(alert({ is_resolved: true }), [])).toBe(false);
+  expect(shouldAnnounce(null, [])).toBe(false);
+});
+
+test('fire or smoke covered by hot work is listed but not announced, as the server does not notify it', () => {
+  const covered = alert({ alert_type: 'FIRE', severity: 'LOW', hot_work_covered: true, hot_work_permit: 3 });
+  expect(shouldAnnounce(covered, [])).toBe(false);
+  expect(shouldAnnounce(alert({ alert_type: 'FIRE', severity: 'CRITICAL', hot_work_covered: false, hot_work_permit: 3 }), [])).toBe(true);
+  expect(hotWorkNote(covered)).toBe('Covered by hot-work permit #3 · not notified');
+  expect(hotWorkNote({ hot_work_covered: true, hot_work_permit: null })).toBe('Covered by the zone’s hot-work tag · not notified');
+  expect(hotWorkNote(alert())).toBeNull();
 });

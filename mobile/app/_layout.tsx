@@ -72,6 +72,9 @@ function Gate() {
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="alert/[id]" options={{ title: 'Alert' }} />
       <Stack.Screen name="camera/[id]" options={{ title: 'Camera' }} />
+      <Stack.Screen name="worker/[id]" options={{ title: 'Worker' }} />
+      {/* The admin area has its own stack and headers (app/admin/_layout.tsx). */}
+      <Stack.Screen name="admin" options={{ headerShown: false }} />
     </Stack>
   );
 }

@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '@/lib/api';
-import { presentLiveAlert, setLiveBannersCover } from '@/lib/liveAlerts';
+import { presentLiveAlert, setLiveBannersCover, shouldAnnounce } from '@/lib/liveAlerts';
 import { getItem, KEYS, setItem } from '@/lib/storage';
 import type { Alert } from '@/lib/types';
 import { useLive } from './Live';
@@ -89,7 +89,7 @@ export function LiveAlertsProvider({ children }: { children: ReactNode }) {
       subscribe((event, payload) => {
         if (event === 'alert_created') {
           const alert = payload as Alert;
-          if (announce && alert?.id && !alert.is_resolved && !announced.current.includes(alert.id)) {
+          if (announce && shouldAnnounce(alert, announced.current)) {
             announced.current = [...announced.current.slice(1 - ANNOUNCED_LIMIT), alert.id];
             presentLiveAlert(alert).catch(() => undefined);
           }

@@ -24,6 +24,13 @@ export interface Alert {
   is_resolved: boolean;
   timestamp: string;
   resolved_at: string | null;
+  /** Hot-work permit a FIRE/SMOKE alert was raised under, if any. */
+  hot_work_permit?: number | null;
+  /**
+   * FIRE/SMOKE logged LOW under a hot-work permit or the zone's hot-work tag.
+   * The server sends no push or e-mail for these, and the app shows no banner.
+   */
+  hot_work_covered?: boolean;
 }
 
 export interface SmartVest {

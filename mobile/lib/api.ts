@@ -193,3 +193,21 @@ export const api = new ApiClient();
 export function asList<T>(data: T[] | { results: T[] }): T[] {
   return Array.isArray(data) ? data : (data?.results ?? []);
 }
+
+/**
+ * A DRF validation error as one message per field, for showing next to form
+ * inputs. ``detail`` and ``non_field_errors`` are returned under ``form``;
+ * anything that is not an ApiError (a network failure) also lands there.
+ */
+export function fieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError)) return { form: (error as Error)?.message ?? String(error) };
+  const body = error.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { form: error.message };
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
+    const text = [value].flat().filter((v) => typeof v === 'string').join(' ');
+    if (!text) continue;
+    out[key === 'detail' || key === 'non_field_errors' ? 'form' : key] = text;
+  }
+  return Object.keys(out).length ? out : { form: error.message };
+}

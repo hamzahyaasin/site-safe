@@ -9,6 +9,7 @@ import { useLive } from '@/context/Live';
 import { useSession } from '@/context/Session';
 import { api } from '@/lib/api';
 import { canOperate, formatDateTime, formatType, SEVERITY_COLOR } from '@/lib/format';
+import { hotWorkNote } from '@/lib/liveAlerts';
 import type { Alert } from '@/lib/types';
 
 const SOURCE: Record<Alert['source'], string> = {
@@ -92,6 +93,7 @@ export default function AlertDetail() {
           <Badge label={alert.severity} color={color} />
           {alert.is_resolved ? <Badge label="Resolved" color={C.good} /> : <Badge label="Open" color={C.accent} />}
         </View>
+        {hotWorkNote(alert) ? <Text style={styles.muted}>{hotWorkNote(alert)}</Text> : null}
         {alert.description ? <Text style={[styles.text, { fontSize: 16 }]}>{alert.description}</Text> : null}
         <Card style={{ gap: 10 }}>
           {rows.map(([k, v]) => (

@@ -1,11 +1,13 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
 import { Button, Card, ErrorText, Screen, styles } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { useLiveAlerts } from '@/context/LiveAlerts';
 import { useSession } from '@/context/Session';
 import { api } from '@/lib/api';
+import { adminSections } from '@/lib/roles';
 import type { Profile } from '@/lib/types';
 
 export default function Settings() {
@@ -13,6 +15,9 @@ export default function Settings() {
   const { bannersEnabled, setBannersEnabled } = useLiveAlerts();
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const router = useRouter();
+  // Admins and Safety Officers get the sections their role may use; Viewers none.
+  const sections = adminSections(profile?.role);
 
   async function setPushPreference(value: boolean) {
     setSaving(true);
@@ -88,6 +93,17 @@ export default function Settings() {
             <Text style={styles.faint}>While the app is open, alerts still arrive live, with the banner above.</Text>
           ) : null}
         </Card>
+
+        {sections.length ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Administration"
+            onPress={() => router.push('/admin')}
+            style={({ pressed }) => [styles.card, { gap: 4 }, pressed && { opacity: 0.7 }]}>
+            <Text style={styles.text}>Administration →</Text>
+            <Text style={styles.faint}>{sections.map((s) => s.title).join(' · ')}</Text>
+          </Pressable>
+        ) : null}
 
         {error ? <ErrorText>{error}</ErrorText> : null}
         <Button title="Sign out" tone="secondary" onPress={signOut} />
