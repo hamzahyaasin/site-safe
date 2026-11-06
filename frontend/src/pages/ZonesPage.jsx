@@ -12,8 +12,10 @@ import CameraPlacementPanel from '../components/map/CameraPlacementPanel.jsx'
 import SiteMap from '../components/map/SiteMap.jsx'
 import GasMonitors from '../components/zones/GasMonitors.jsx'
 import HotWorkPermits from '../components/zones/HotWorkPermits.jsx'
+import Shifts from '../components/zones/Shifts.jsx'
 import { useGasMonitors } from '../hooks/useGasMonitors.js'
 import { useHotWorkPermits } from '../hooks/useHotWorkPermits.js'
+import { useShifts } from '../hooks/useShifts.js'
 import Card, { CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card.jsx'
 import { useCameraMap } from '../hooks/useCameraMap.js'
 import { useZones } from '../hooks/useZones.js'
@@ -94,6 +96,7 @@ export default function ZonesPage() {
   const { isAdmin, canOperate } = useAuth()
   const { toast, confirm } = useFeedback()
   const permitState = useHotWorkPermits()
+  const shiftState = useShifts()
   const activePermitZones = new Set(permitState.permits.filter((p) => p.is_active).map((p) => p.zone))
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingZone, setEditingZone] = useState(null)
@@ -377,6 +380,17 @@ export default function ZonesPage() {
         canIssue={canOperate}
         onIssue={permitState.issue}
         onRevoke={permitState.revoke}
+      />
+
+      <Shifts
+        zones={zones}
+        shifts={shiftState.shifts}
+        loading={shiftState.loading}
+        error={shiftState.error}
+        canManage={isAdmin}
+        onCreate={shiftState.create}
+        onUpdate={shiftState.update}
+        onDelete={shiftState.remove}
       />
 
       <Drawer

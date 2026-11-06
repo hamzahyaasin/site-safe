@@ -316,8 +316,9 @@ class CameraEventView(APIView):
     """POST a confirmed event from an authenticated camera worker.
 
     Responses: 201 stored, 200 already stored (same ``event_id``), 202
-    suppressed by a disabled rule, or a ZONE_BREACH from a camera whose zone
-    is no longer restricted. A camera treats all three as delivered.
+    suppressed by a disabled rule, a routine alert outside every shift
+    (workers.monitoring), or a ZONE_BREACH from a camera whose zone is no
+    longer restricted. A camera treats all three as delivered.
 
     Alert evidence (FR-29): ``model_version`` names the weights, and
     ``snapshot`` is an optional base64-encoded JPEG in the same JSON body
@@ -362,6 +363,13 @@ class CameraEventView(APIView):
         rule = rule_for_alert(alert)
         if not rule.is_enabled:
             return _suppressed(rule)
+        from workers.monitoring import is_alert_monitored
+
+        if not is_alert_monitored(alert):
+            return Response(
+                {"status": "suppressed", "alert_type": alert.alert_type, "reason": "No shift covers this zone now."},
+                status=status.HTTP_202_ACCEPTED,
+            )
         from django.conf import settings
         from django.core.files.base import ContentFile
 

@@ -20,7 +20,7 @@ from alerts.views import (
 )
 from sitemap.urls import area_urlpatterns, gas_monitor_urlpatterns, permit_urlpatterns
 from sitemap.views import CameraMapView, CameraPlacementView
-from workers.urls import activity_urlpatterns, vest_urlpatterns
+from workers.urls import activity_urlpatterns, shift_urlpatterns, vest_urlpatterns
 
 from .jwt_views import PublicTokenObtainPairView, PublicTokenRefreshView
 
@@ -45,6 +45,7 @@ urlpatterns = [
     path("api/workers/", include("workers.urls")),
     path("api/v1/vests/", include((vest_urlpatterns, "workers"), namespace="vests")),
     path("api/v1/activity/", include((activity_urlpatterns, "workers"), namespace="activity")),
+    path("api/v1/shifts/", include((shift_urlpatterns, "workers"), namespace="shifts")),
     path("api/v1/detections/", include((detection_urlpatterns, "alerts"), namespace="detections")),
     path("api/v1/alert-config/", include((alert_config_urlpatterns, "alerts"), namespace="alert-config")),
     path("api/v1/zones/", include("sitemap.urls")),

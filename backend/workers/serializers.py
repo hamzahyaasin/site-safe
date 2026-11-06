@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import ActivityLog, SmartVest, Worker
+from .models import ActivityLog, Shift, SmartVest, Worker
 
 
 class ActivityLogSerializer(serializers.ModelSerializer):
@@ -210,4 +210,81 @@ class VestTelemetrySerializer(serializers.Serializer):
         else:
             attrs.pop("latitude", None)
             attrs.pop("longitude", None)
+        return attrs
+
+
+class ShiftSerializer(serializers.ModelSerializer):
+    """A shift. Times are site-local (``timezone``); an ``end_time`` not after
+    ``start_time`` ends the next day."""
+
+    MAX_BREAK_MINUTES = 240
+
+    zone_name = serializers.SerializerMethodField()
+    crosses_midnight = serializers.BooleanField(read_only=True)
+    duration_minutes = serializers.IntegerField(read_only=True)
+    is_running = serializers.SerializerMethodField()
+    timezone = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Shift
+        fields = (
+            "id",
+            "name",
+            "days_of_week",
+            "start_time",
+            "end_time",
+            "zone",
+            "zone_name",
+            "break_threshold_minutes",
+            "is_active",
+            "crosses_midnight",
+            "duration_minutes",
+            "is_running",
+            "timezone",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+    def get_zone_name(self, obj):
+        return obj.zone.name if obj.zone_id else None
+
+    def get_is_running(self, obj):
+        from django.utils import timezone
+
+        return obj.is_active and obj.covers(timezone.now())
+
+    def get_timezone(self, obj):
+        from django.utils import timezone
+
+        return str(timezone.get_default_timezone())
+
+    def validate_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Name is required.")
+        return value
+
+    def validate_days_of_week(self, value):
+        if not isinstance(value, list) or not value:
+            raise serializers.ValidationError("Choose at least one day.")
+        if any(isinstance(d, bool) or not isinstance(d, int) or not 0 <= d <= 6 for d in value):
+            raise serializers.ValidationError("Days are numbers from 0 (Monday) to 6 (Sunday).")
+        return sorted(set(value))
+
+    def validate_break_threshold_minutes(self, value):
+        if not 1 <= value <= self.MAX_BREAK_MINUTES:
+            raise serializers.ValidationError(f"Use 1 to {self.MAX_BREAK_MINUTES} minutes.")
+        return value
+
+    def validate_zone(self, zone):
+        if zone is not None and not zone.is_active and getattr(self.instance, "zone_id", None) != zone.pk:
+            raise serializers.ValidationError("Shifts can only be set for active zones.")
+        return zone
+
+    def validate(self, attrs):
+        for field in ("start_time", "end_time"):
+            if field in attrs:
+                # Shifts are planned to the minute.
+                attrs[field] = attrs[field].replace(second=0, microsecond=0)
         return attrs

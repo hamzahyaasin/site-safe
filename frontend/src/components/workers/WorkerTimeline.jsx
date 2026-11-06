@@ -5,6 +5,8 @@ import Input from '../ui/Input.jsx'
 import { browserTimeZone, formatMinutes } from '../../lib/utils.js'
 
 const ZONE_COLORS = ['#3b82f6', '#a855f7', '#14b8a6', '#f43f5e', '#84cc16', '#eab308']
+const BREAK_COLORS = { idle: '#f97316', away: '#94a3b8' }
+const BREAK_LABEL = { idle: 'Idle break', away: 'Away from site' }
 
 function todayLocal() {
   const d = new Date()
@@ -25,7 +27,7 @@ function span(day, interval) {
   return { left: `${(a / dayMs) * 100}%`, width: `${Math.max(0.3, ((b - a) / dayMs) * 100)}%` }
 }
 
-function Track({ label, day, items, color, colorFor, titleFor }) {
+function Track({ label, day, items, color, colorFor, titleFor, opacityFor }) {
   return (
     <div className="flex items-center gap-2">
       <span className="w-16 shrink-0 text-[11px] text-zinc-500">{label}</span>
@@ -35,7 +37,11 @@ function Track({ label, day, items, color, colorFor, titleFor }) {
             key={i}
             title={titleFor(it)}
             className="absolute top-0 h-5 rounded-sm"
-            style={{ ...span(day, it), background: colorFor ? colorFor(it) : color, opacity: it.open ? 0.6 : 0.9 }}
+            style={{
+              ...span(day, it),
+              background: colorFor ? colorFor(it) : color,
+              opacity: opacityFor ? opacityFor(it) : it.open ? 0.6 : 0.9,
+            }}
           />
         ))}
       </div>
@@ -43,10 +49,18 @@ function Track({ label, day, items, color, colorFor, titleFor }) {
   )
 }
 
+/** "Idle break · Day shift · 15 min threshold" */
+function breakTitle(b) {
+  return [BREAK_LABEL[b.kind] ?? 'Break', b.shift_name, `${b.threshold_minutes} min threshold`].filter(Boolean).join(' · ')
+}
+
 /**
- * A worker's day: on-site sessions, idle periods and zone visits, built
- * from vest reports and QR sightings. Workers with neither have no timeline,
- * which is shown as "no evidence", never as absence.
+ * A worker's day: shift runs, on-site sessions, idle periods, breaks and
+ * zone visits, built from vest reports and QR sightings. Workers with
+ * neither have no timeline, which is shown as "no evidence", never as
+ * absence. Breaks are worked out by the API from the shifts that apply to
+ * the worker; zone visits placed by a simulated vest are drawn faded and
+ * left out of zone time.
  */
 export default function WorkerTimeline({ worker, onClose }) {
   const { api } = useAuth()
@@ -87,15 +101,40 @@ export default function WorkerTimeline({ worker, onClose }) {
         ) : null}
         {data && data.has_activity ? (
           <>
-            <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
               <Stat label="On site" value={formatMinutes(data.on_site_minutes) ?? '0 min'} />
               <Stat label="Idle" value={formatMinutes(data.idle_minutes) ?? '0 min'} />
+              <Stat label="Breaks" value={formatMinutes(data.break_minutes) ?? '0 min'} />
               <Stat label="First in" value={hhmm(data.first_check_in)} />
             </div>
             <div className="space-y-1.5">
+              {data.shifts?.length ? (
+                <Track
+                  label="Shift"
+                  day={day}
+                  items={data.shifts}
+                  color="#6366f1"
+                  opacityFor={() => 0.45}
+                  titleFor={(r) => `${r.shift_name}: ${hhmm(r.start)}–${hhmm(r.end)}`}
+                />
+              ) : null}
               <Track label="On site" day={day} items={data.sessions} color="#22c55e" titleFor={(s) => `${hhmm(s.start)}–${s.open ? 'now' : hhmm(s.end)}`} />
               <Track label="Idle" day={day} items={data.idle} color="#f59e0b" titleFor={(s) => `Idle ${hhmm(s.start)}–${s.open ? 'now' : hhmm(s.end)}`} />
-              <Track label="Zones" day={day} items={data.zones} colorFor={zoneColor} titleFor={(z) => `${z.zone_name}: ${hhmm(z.start)}–${z.open ? 'now' : hhmm(z.end)}`} />
+              <Track
+                label="Breaks"
+                day={day}
+                items={data.breaks ?? []}
+                colorFor={(b) => BREAK_COLORS[b.kind] ?? BREAK_COLORS.idle}
+                titleFor={(b) => `${breakTitle(b)}: ${hhmm(b.start)}–${b.open ? 'now' : hhmm(b.end)}`}
+              />
+              <Track
+                label="Zones"
+                day={day}
+                items={data.zones}
+                colorFor={zoneColor}
+                opacityFor={(z) => (z.simulated ? 0.3 : z.open ? 0.6 : 0.9)}
+                titleFor={(z) => `${z.zone_name}${z.simulated ? ' (simulated)' : ''}: ${hhmm(z.start)}–${z.open ? 'now' : hhmm(z.end)}`}
+              />
               <div className="ml-[72px] flex justify-between text-[10px] text-zinc-600">
                 {['00', '06', '12', '18', '24'].map((h) => (
                   <span key={h}>{h}:00</span>
@@ -123,10 +162,29 @@ export default function WorkerTimeline({ worker, onClose }) {
                   Idle {hhmm(s.start)} – {s.open ? 'ongoing' : hhmm(s.end)}
                 </li>
               ))}
+              {(data.breaks ?? []).map((b, i) => (
+                <li key={`b${i}`} style={{ color: BREAK_COLORS[b.kind] ?? BREAK_COLORS.idle }}>
+                  {BREAK_LABEL[b.kind] ?? 'Break'} {hhmm(b.start)} – {b.open ? 'ongoing' : hhmm(b.end)}
+                  <span className="text-zinc-500">
+                    {' '}
+                    ({b.shift_name ? `${b.shift_name}, ` : ''}at least {b.threshold_minutes} min)
+                  </span>
+                </li>
+              ))}
+              {data.zones
+                .filter((z) => z.simulated)
+                .map((z, i) => (
+                  <li key={`z${i}`} className="text-zinc-500">
+                    Simulated visit to {z.zone_name} {hhmm(z.start)} – {z.open ? 'ongoing' : hhmm(z.end)} (test data, not counted)
+                  </li>
+                ))}
             </ul>
             <p className="text-[11px] text-zinc-600">
               Evidence: {data.evidence_sources.join(', ') || '—'} · times in {data.timezone}. A session ends{' '}
-              automatically when the worker has not been seen for a while, at the time they were last seen.
+              automatically when the worker has not been seen for a while, at the time they were last seen. A break is
+              an idle period at least the shift&apos;s break threshold long (15 min without a shift), or a gap between
+              sessions within one shift at least that long. Idle breaks are part of idle time; time away is not part of
+              time on site.
             </p>
           </>
         ) : null}

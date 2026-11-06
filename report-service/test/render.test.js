@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 
 const { renderDocx } = require('../lib/render-docx')
 const { pdfSafe, renderPdf } = require('../lib/render-pdf')
-const { buildComplianceReport, METHOD } = require('../templates/compliance-report')
+const { buildComplianceReport, METHOD, alertsText, runHours } = require('../templates/compliance-report')
 const { buildIncidentReport, MAX_LOG_ROWS } = require('../templates/incident-report')
 const f = require('./fixtures')
 
@@ -40,6 +40,25 @@ test('daily attendance rows show carried-over and open sessions honestly', () =>
   const daily = model.sections.find((s) => s.heading === 'Daily Attendance').blocks[0].rows
   const sara = daily.find((r) => r[1] === 'Sara Khan')
   assert.equal(sara[3], 'still on site')
+})
+
+test('shift summaries list each run with its hours, figures and alerts', () => {
+  const model = buildComplianceReport({ ...f, ...period })
+  const totals = model.sections.find((s) => s.heading === 'Shift Summaries').blocks[1].rows
+  assert.deepEqual(totals[0], ['Day', 'Crane Pit', '2', '2', '14 h', '1 h 30 min', '1 h 5 min', '1'])
+  assert.deepEqual(totals[1], ['Night', 'Whole site', '1', '0', '0 min', '0 min', '0 min', '0'])
+  const runs = model.sections.find((s) => s.heading === 'Shift Runs').blocks[0].rows
+  assert.deepEqual(runs[1], ['2026-10-15', 'Day (Crane Pit)', '08:00–17:00', '1', '6 h', '1 h', '45 min', 'SOS 1'])
+  assert.equal(runs[2][2], '22:00–06:00 (+1 day), in progress')
+  assert.equal(alertsText({ PPE_VIOLATION: 2, FALL: 1, FIRE: 0 }), 'PPE violation 2, Fall 1')
+  assert.equal(runHours(f.shiftSummary[1], 'UTC'), '03:00–12:00')
+})
+
+test('a period with no shifts says so', async () => {
+  const model = buildComplianceReport({ ...f, shiftSummary: [], ...period })
+  const runs = model.sections.find((s) => s.heading === 'Shift Runs').blocks[0].rows
+  assert.deepEqual(runs, [['—', 'No shift ran in this period', '—', '—', '—', '—', '—', '—']])
+  assert.equal((await renderPdf(model)).subarray(0, 5).toString(), '%PDF-')
 })
 
 test('long incident logs paginate and disclose truncation', async () => {

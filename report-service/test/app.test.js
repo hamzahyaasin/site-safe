@@ -38,6 +38,7 @@ test('generates a PDF and passes the period and time zone to the API', async () 
     fetchZones: async () => f.zones,
     fetchWorkers: async () => f.workers,
     fetchDailyActivity: async () => f.dailyActivity,
+    fetchShiftSummary: async (...a) => (calls.push(['shifts', ...a]), f.shiftSummary),
   }
   await withServer(api, async (base) => {
     const r = await fetch(`${base}/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -47,6 +48,7 @@ test('generates a PDF and passes the period and time zone to the API', async () 
     assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, 5).toString(), '%PDF-')
   })
   assert.deepEqual(calls[0], ['t', '2026-10-14', '2026-10-16', 'Asia/Karachi'])
+  assert.deepEqual(calls[1], ['shifts', 't', '2026-10-14', '2026-10-16'])
 })
 
 test('evidence snapshots are fetched with the user\'s token, and only when asked for', async () => {

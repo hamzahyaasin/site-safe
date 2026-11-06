@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { formatGas, formatTimestamp } from '../../lib/utils.js'
+import { HEAT_COLOR, heatOpacity } from '../../lib/heatmap.js'
+import { formatGas, formatMinutes, formatTimestamp } from '../../lib/utils.js'
 import CameraLayer from './CameraLayer.jsx'
 
 const RISK_COLOR = {
@@ -9,6 +10,21 @@ const RISK_COLOR = {
   MEDIUM: '#eab308',
   HIGH: '#f97316',
   RESTRICTED: '#ef4444',
+}
+
+function zoneStyle(zone, { draft, gasZoneIds, utilisation }) {
+  if (utilisation) {
+    const minutes = utilisation.byZone[zone.id]?.worker_minutes ?? 0
+    return minutes > 0
+      ? { color: HEAT_COLOR, weight: 2, fillColor: HEAT_COLOR, fillOpacity: heatOpacity(minutes, utilisation.max) }
+      : { color: '#71717a', weight: 1, fillOpacity: 0, dashArray: '4 4' }
+  }
+  return {
+    color: gasZoneIds.has(zone.id) ? '#ef4444' : RISK_COLOR[zone.risk_level] || '#a1a1aa',
+    weight: gasZoneIds.has(zone.id) ? 4 : 2,
+    fillOpacity: draft ? 0.05 : gasZoneIds.has(zone.id) ? 0.3 : 0.15,
+    dashArray: zone.is_active ? undefined : '6 6',
+  }
 }
 
 // OpenStreetMap tiles, darkened in CSS (.site-map-tiles) to match the dashboard.
@@ -71,6 +87,16 @@ function WheelZoomOnClick() {
   return null
 }
 
+function UtilisationLabel({ zone, row }) {
+  if (!row?.worker_minutes) return <>{zone.name}: none recorded</>
+  return (
+    <>
+      {zone.name}: {formatMinutes(row.worker_minutes)} · {row.workers} {row.workers === 1 ? 'worker' : 'workers'} ·{' '}
+      {Math.round(row.share * 100)}%
+    </>
+  )
+}
+
 function ClickToAdd({ onAddPoint }) {
   useMapEvents({
     click(e) {
@@ -90,6 +116,10 @@ function ClickToAdd({ onAddPoint }) {
  * Pass ``draft``/``onAddPoint`` to use it as a boundary editor: each map
  * click appends a vertex to the draft polygon. ``onAddPoint`` with
  * ``cameraDraft`` places a camera instead.
+ *
+ * Pass ``utilisation`` ({ byZone: {zoneId: row}, max }) from the zone
+ * utilisation API to shade zones by recorded worker-minutes instead of risk
+ * (a heat map); the zone labels then show time rather than head counts.
  */
 export default function SiteMap({
   zones = [],
@@ -101,6 +131,7 @@ export default function SiteMap({
   draft,
   onAddPoint,
   excludeZoneId,
+  utilisation = null,
   height = 420,
 }) {
   const shownZones = zones.filter((z) => z.id !== excludeZoneId && z.boundaries?.length >= 3)
@@ -143,20 +174,17 @@ export default function SiteMap({
           <Polygon
             key={zone.id}
             positions={zone.boundaries.map(toLatLng)}
-            pathOptions={{
-              color: gasZoneIds.has(zone.id) ? '#ef4444' : RISK_COLOR[zone.risk_level] || '#a1a1aa',
-              weight: gasZoneIds.has(zone.id) ? 4 : 2,
-              fillOpacity: draft ? 0.05 : gasZoneIds.has(zone.id) ? 0.3 : 0.15,
-              dashArray: zone.is_active ? undefined : '6 6',
-            }}
+            pathOptions={zoneStyle(zone, { draft, gasZoneIds, utilisation })}
           >
             {/* Live head counts stay on the map; the name and details show on hover. */}
             <Tooltip
-              permanent={!draft && zone.current_occupancy !== undefined}
+              permanent={Boolean(utilisation) || (!draft && zone.current_occupancy !== undefined)}
               direction="center"
               className="zone-count-label"
             >
-              {draft || zone.current_occupancy === undefined ? (
+              {utilisation ? (
+                <UtilisationLabel zone={zone} row={utilisation.byZone[zone.id]} />
+              ) : draft || zone.current_occupancy === undefined ? (
                 <>
                   {zone.name} · {zone.risk_level}
                   {zone.is_active ? '' : ' · inactive'}

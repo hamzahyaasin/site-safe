@@ -109,7 +109,41 @@ function computeIncidentMetrics({ alerts, tz }) {
   }
 }
 
-function computeComplianceMetrics({ alerts, zones, workers, dailyActivity = [], dateFrom, dateTo, tz }) {
+/**
+ * Shift runs as returned by /api/v1/shifts/summary/ (one per run of each
+ * active shift; its worker minutes come from the same timelines as the
+ * daily attendance, clipped to the run), oldest first, with period totals
+ * per shift. Alert counts in the API already exclude simulated alerts.
+ */
+function computeShiftMetrics(shiftSummary = []) {
+  const runs = [...shiftSummary].sort((a, b) => new Date(a.start) - new Date(b.start) || a.shift_name.localeCompare(b.shift_name))
+  const byShiftMap = new Map()
+  for (const run of runs) {
+    const s = byShiftMap.get(run.shift) ?? {
+      shift: run.shift_name,
+      zone: run.zone_name,
+      runs: 0,
+      workerShifts: 0,
+      attendedMinutes: 0,
+      idleMinutes: 0,
+      breakMinutes: 0,
+      alerts: 0,
+      alertsByType: Object.fromEntries(ALERT_TYPES.map((t) => [t, 0])),
+    }
+    s.runs += 1
+    s.workerShifts += run.workers_present
+    s.attendedMinutes += run.attended_minutes
+    s.idleMinutes += run.idle_minutes
+    s.breakMinutes += run.break_minutes
+    s.alerts += run.alerts_total
+    for (const [type, n] of Object.entries(run.alerts_by_type ?? {})) s.alertsByType[type] = (s.alertsByType[type] ?? 0) + n
+    byShiftMap.set(run.shift, s)
+  }
+  const byShift = [...byShiftMap.values()].sort((a, b) => a.shift.localeCompare(b.shift))
+  return { runs, byShift }
+}
+
+function computeComplianceMetrics({ alerts, zones, workers, dailyActivity = [], shiftSummary = [], dateFrom, dateTo, tz }) {
   const { observed, simulated } = splitSimulated(alerts)
   const zoneOf = zoneResolver(workers)
   const days = daysInPeriod(dateFrom, dateTo)
@@ -171,11 +205,13 @@ function computeComplianceMetrics({ alerts, zones, workers, dailyActivity = [], 
       days: 0,
       onSiteMinutes: 0,
       idleMinutes: 0,
+      breakMinutes: 0,
       firstCheckIns: [],
     }
     a.days += 1
     a.onSiteMinutes += row.on_site_minutes
     a.idleMinutes += row.idle_minutes
+    a.breakMinutes += row.break_minutes ?? 0
     if (row.first_check_in) a.firstCheckIns.push(minutesOfDay(row.first_check_in, tz))
     attendanceMap.set(row.worker, a)
   }
@@ -185,6 +221,7 @@ function computeComplianceMetrics({ alerts, zones, workers, dailyActivity = [], 
       days: a.days,
       onSiteMinutes: a.onSiteMinutes,
       idleMinutes: a.idleMinutes,
+      breakMinutes: a.breakMinutes,
       idleShare: a.onSiteMinutes > 0 ? a.idleMinutes / a.onSiteMinutes : null,
       medianFirstCheckIn: percentile(a.firstCheckIns, 0.5),
     }))
@@ -203,6 +240,7 @@ function computeComplianceMetrics({ alerts, zones, workers, dailyActivity = [], 
     byWorker,
     attendance,
     dailyActivity,
+    shifts: computeShiftMetrics(shiftSummary),
     tz,
   }
 }
@@ -213,6 +251,7 @@ module.exports = {
   UNATTRIBUTED,
   computeComplianceMetrics,
   computeIncidentMetrics,
+  computeShiftMetrics,
   dayKey,
   minutesOfDay,
   daysInPeriod,

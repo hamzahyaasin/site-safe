@@ -152,3 +152,83 @@ class ActivityLog(models.Model):
 
     def __str__(self):
         return f"{self.worker} — {self.action} @ {self.timestamp}"
+
+
+class Shift(models.Model):
+    """A recurring work shift: the hours a zone (or the whole site) is staffed.
+
+    Times are wall-clock times in the site's time zone (``TIME_ZONE``). A
+    shift whose end is not after its start crosses midnight and ends the
+    next day; ``days_of_week`` are the days it *starts* on (0 = Monday).
+
+    Shifts decide when routine camera alerts are recorded
+    (workers.monitoring) and which absences from site count as breaks
+    (workers.timeline). A shift with no zone covers the whole site.
+    """
+
+    DEFAULT_BREAK_MINUTES = 15
+
+    name = models.CharField(max_length=60)
+    days_of_week = models.JSONField(default=list, help_text="Days the shift starts on, 0 = Monday … 6 = Sunday")
+    start_time = models.TimeField()
+    end_time = models.TimeField(help_text="Not after start_time: the shift ends the next day")
+    zone = models.ForeignKey(
+        "sitemap.Zone",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="shifts",
+        help_text="Zone the shift staffs; empty for the whole site",
+    )
+    break_threshold_minutes = models.PositiveSmallIntegerField(
+        default=DEFAULT_BREAK_MINUTES,
+        help_text="Idle time, or time away from site between sessions, that counts as a break",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["start_time", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.start_time:%H:%M}–{self.end_time:%H:%M})"
+
+    @property
+    def crosses_midnight(self):
+        return self.end_time <= self.start_time
+
+    @property
+    def duration_minutes(self):
+        start = self.start_time.hour * 60 + self.start_time.minute
+        end = self.end_time.hour * 60 + self.end_time.minute
+        return (end - start) % (24 * 60) or 24 * 60
+
+    def occurrences(self, start, end):
+        """``(day, begin, finish)`` for each run of this shift overlapping [start, end).
+
+        ``day`` is the site-local date the run starts on; ``begin`` and
+        ``finish`` are UTC, so they compare correctly across DST changes.
+        """
+        from datetime import datetime, timedelta, timezone as dt_tz
+
+        tz = timezone.get_default_timezone()
+        days = set(self.days_of_week or [])
+        day = start.astimezone(tz).date() - timedelta(days=1)  # a run from the evening before
+        last = end.astimezone(tz).date()
+        out = []
+        while day <= last:
+            if day.weekday() in days:
+                begin = datetime.combine(day, self.start_time, tzinfo=tz).astimezone(dt_tz.utc)
+                ends_on = day + timedelta(days=1) if self.crosses_midnight else day
+                finish = datetime.combine(ends_on, self.end_time, tzinfo=tz).astimezone(dt_tz.utc)
+                if begin < end and finish > start:
+                    out.append((day, begin, finish))
+            day += timedelta(days=1)
+        return out
+
+    def covers(self, when):
+        """Whether a run of this shift is under way at ``when``."""
+        from datetime import timedelta
+
+        return any(begin <= when < finish for _, begin, finish in self.occurrences(when, when + timedelta(seconds=1)))

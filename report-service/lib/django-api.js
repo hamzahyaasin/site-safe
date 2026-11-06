@@ -54,19 +54,26 @@ const fetchAlerts = (apiToken, dateFrom, dateTo, tz) =>
   fetchAll('alerts/', apiToken, period(dateFrom, dateTo, tz))
 const fetchZones = (apiToken) => fetchAll('v1/zones/', apiToken)
 const fetchWorkers = (apiToken) => fetchAll('workers/', apiToken)
-/** Per-worker daily attendance, requested in 31-day chunks (the API's limit). */
-async function fetchDailyActivity(apiToken, dateFrom, dateTo, tz) {
+/** Rows of ``path`` over the whole period, requested in 31-day chunks (the API's limit). */
+async function fetchInChunks(path, apiToken, dateFrom, dateTo, tz) {
   const rows = []
   let start = new Date(`${dateFrom}T00:00:00Z`)
   const end = new Date(`${dateTo}T00:00:00Z`)
   while (start <= end) {
     const chunkEnd = new Date(Math.min(end.getTime(), start.getTime() + 30 * 86400000))
     const iso = (d) => d.toISOString().slice(0, 10)
-    rows.push(...(await fetchAll('v1/activity/daily/', apiToken, period(iso(start), iso(chunkEnd), tz))))
+    rows.push(...(await fetchAll(path, apiToken, period(iso(start), iso(chunkEnd), tz))))
     start = new Date(chunkEnd.getTime() + 86400000)
   }
   return rows
 }
+
+/** Per-worker daily attendance (one row per worker-day with evidence). */
+const fetchDailyActivity = (apiToken, dateFrom, dateTo, tz) =>
+  fetchInChunks('v1/activity/daily/', apiToken, dateFrom, dateTo, tz)
+/** One row per run of each active shift starting in the period (site-local days; no tz). */
+const fetchShiftSummary = (apiToken, dateFrom, dateTo) =>
+  fetchInChunks('v1/shifts/summary/', apiToken, dateFrom, dateTo)
 
 /**
  * An alert's evidence JPEG, from the API path in its ``snapshot`` field
@@ -90,4 +97,4 @@ async function fetchSnapshot(apiToken, path) {
   return data
 }
 
-module.exports = { fetchAlerts, fetchZones, fetchWorkers, fetchDailyActivity, fetchSnapshot }
+module.exports = { fetchAlerts, fetchZones, fetchWorkers, fetchDailyActivity, fetchShiftSummary, fetchSnapshot }

@@ -3,15 +3,16 @@ from django.utils.dateparse import parse_date
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 
-from accounts.permissions import IsSafetyOfficer, ReadOnlyOrSafetyOfficer
+from accounts.permissions import IsSafetyOfficer, ReadOnlyOrAdmin, ReadOnlyOrSafetyOfficer
 from accounts.service_auth import IsVestGateway
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import ActivityLog, SmartVest, Worker
+from .models import ActivityLog, Shift, SmartVest, Worker
 from .mqtt_handlers import apply_vest_telemetry
 from .serializers import (
     ActivityLogSerializer,
+    ShiftSerializer,
     SmartVestSerializer,
     VestTelemetrySerializer,
     WorkerSerializer,
@@ -28,6 +29,19 @@ def _parse_day(value, tz):
     if not value:
         return timezone.now().astimezone(tz).date()
     return parse_date(value)
+
+
+def _day_range(request, tz):
+    """``start_date``..``end_date`` (default today, at most 31 days) as dates, or an error response."""
+    first = _parse_day(request.query_params.get("start_date"), tz)
+    last = _parse_day(request.query_params.get("end_date"), tz)
+    if first is None or last is None or last < first:
+        return None, None, Response(
+            {"detail": "start_date and end_date must be YYYY-MM-DD, in order."}, status=status.HTTP_400_BAD_REQUEST
+        )
+    if (last - first).days > 30:
+        return None, None, Response({"detail": "At most 31 days per request."}, status=status.HTTP_400_BAD_REQUEST)
+    return first, last, None
 
 
 class WorkerViewSet(viewsets.ModelViewSet):
@@ -85,7 +99,7 @@ class ActivityLogViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def timeline(self, request):
-        """One worker's day: sessions, idle periods and zone visits, with totals."""
+        """One worker's day: sessions, idle periods, breaks, zone visits and shift runs, with totals."""
         from .timeline import build_timeline
 
         worker, error = self._worker(request)
@@ -100,32 +114,34 @@ class ActivityLogViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"])
     def daily(self, request):
         """Per-worker, per-day totals over a date range (max 31 days); only days with activity."""
-        from datetime import timedelta
-
-        from .timeline import build_timeline
+        from .timeline import daily_timelines
 
         tz = _timezone(request)
-        first = _parse_day(request.query_params.get("start_date"), tz)
-        last = _parse_day(request.query_params.get("end_date"), tz)
-        if first is None or last is None or last < first:
-            return Response({"detail": "start_date and end_date must be YYYY-MM-DD, in order."}, status=status.HTTP_400_BAD_REQUEST)
-        if (last - first).days > 30:
-            return Response({"detail": "At most 31 days per request."}, status=status.HTTP_400_BAD_REQUEST)
+        first, last, error = _day_range(request, tz)
+        if error:
+            return error
         rows = []
-        worker_ids = set(
-            ActivityLog.objects.filter(timestamp__lt=timezone.now()).values_list("worker_id", flat=True)
-        )
-        for worker in Worker.objects.filter(pk__in=worker_ids).order_by("name"):
-            day = first
-            while day <= last:
-                t = build_timeline(worker, day, tz)
-                if t["has_activity"]:
-                    rows.append({k: t[k] for k in (
-                        "worker", "worker_name", "date", "first_check_in", "last_check_out",
-                        "on_site_minutes", "idle_minutes", "zone_minutes", "evidence_sources",
-                    )} | {"sessions": len(t["sessions"]), "still_open": any(x["open"] for x in t["sessions"])})
-                day += timedelta(days=1)
+        for t in daily_timelines(first, last, tz):
+            rows.append({k: t[k] for k in (
+                "worker", "worker_name", "date", "first_check_in", "last_check_out",
+                "on_site_minutes", "idle_minutes", "break_minutes", "zone_minutes", "evidence_sources",
+            )} | {
+                "sessions": len(t["sessions"]),
+                "break_count": len(t["breaks"]),
+                "still_open": any(x["open"] for x in t["sessions"]),
+            })
         return Response(rows)
+
+    @action(detail=False, methods=["get"], url_path="zone-utilisation")
+    def zone_utilisation(self, request):
+        """Worker-minutes per zone over ``start_date``..``end_date`` (max 31 days, default today) in ``tz``."""
+        from .timeline import zone_utilisation
+
+        tz = _timezone(request)
+        first, last, error = _day_range(request, tz)
+        if error:
+            return error
+        return Response(zone_utilisation(first, last, tz))
 
     @action(detail=False, methods=["get"])
     def summary(self, request):
@@ -150,6 +166,39 @@ class ActivityLogViewSet(viewsets.ModelViewSet):
                 "idle_hours": round(t["idle_minutes"] / 60, 2),
             }
         )
+
+
+class ShiftViewSet(viewsets.ModelViewSet):
+    """Shift schedules. Admins edit; signed-in users read (``?is_active=true``).
+
+    Shifts set when routine camera alerts are recorded (workers.monitoring)
+    and which absences count as breaks (workers.timeline).
+    """
+
+    queryset = Shift.objects.select_related("zone").all()
+    serializer_class = ShiftSerializer
+    permission_classes = [ReadOnlyOrAdmin]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        is_active = (self.request.query_params.get("is_active") or "").lower()
+        if is_active in ("true", "1", "yes"):
+            qs = qs.filter(is_active=True)
+        elif is_active in ("false", "0", "no"):
+            qs = qs.filter(is_active=False)
+        return qs
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """Per run of each active shift starting on ``start_date``..``end_date``
+        (site-local days, max 31, default today): workers present, attended,
+        idle and break minutes, and alerts by type (workers.shifts)."""
+        from .shifts import shift_summary
+
+        first, last, error = _day_range(request, timezone.get_default_timezone())
+        if error:
+            return error
+        return Response(shift_summary(first, last))
 
 
 class VestTelemetryView(APIView):

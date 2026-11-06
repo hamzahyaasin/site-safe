@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { computeComplianceMetrics, computeIncidentMetrics, dayKey, daysInPeriod } = require('../lib/metrics')
+const { computeComplianceMetrics, computeIncidentMetrics, computeShiftMetrics, dayKey, daysInPeriod } = require('../lib/metrics')
 const f = require('./fixtures')
 
 const period = { dateFrom: '2026-10-14', dateTo: '2026-10-16', tz: 'Asia/Karachi' }
@@ -49,7 +49,7 @@ test('compliance metrics attribute zones and count violation-free days', () => {
     [['Ali Raza', 2, 1], ['Sara Khan', 2, 0]],
   )
   const ali = m.attendance.find((a) => a.worker === 'Ali Raza')
-  assert.deepEqual([ali.days, ali.onSiteMinutes, ali.idleMinutes], [2, 840, 90])
+  assert.deepEqual([ali.days, ali.onSiteMinutes, ali.idleMinutes, ali.breakMinutes], [2, 840, 90, 65])
   assert.equal(Math.round(ali.idleShare * 100), 11)
   assert.equal(ali.medianFirstCheckIn, 8 * 60 + 30) // 08:00 and 09:00 PKT
 })
@@ -69,4 +69,23 @@ test('a gas monitor alert names its zone and is not an unidentified person', () 
   const m = computeComplianceMetrics({ ...f, alerts: [...f.alerts, gas], ...period })
   assert.equal(m.unidentified, 1)
   assert.equal(Object.fromEntries(m.byZone.map((z) => [z.zone, z]))['Main Site'].incidents, 3)
+})
+
+test('shift runs are ordered by start and totalled per shift', () => {
+  const { runs, byShift } = computeShiftMetrics(f.shiftSummary)
+  assert.deepEqual(runs.map((r) => [r.date, r.shift_name]), [['2026-10-14', 'Day'], ['2026-10-15', 'Day'], ['2026-10-15', 'Night']])
+  const day = byShift.find((s) => s.shift === 'Day')
+  assert.deepEqual(
+    [day.zone, day.runs, day.workerShifts, day.attendedMinutes, day.idleMinutes, day.breakMinutes, day.alerts, day.alertsByType.SOS],
+    ['Crane Pit', 2, 2, 840, 90, 65, 1, 1],
+  )
+  assert.deepEqual(computeShiftMetrics([]), { runs: [], byShift: [] })
+})
+
+test('shift totals reconcile with the daily attendance they are clipped from', () => {
+  // Ali's two Crane Pit day-shift runs hold all of his recorded activity.
+  const m = computeComplianceMetrics({ ...f, ...period })
+  const ali = m.attendance.find((a) => a.worker === 'Ali Raza')
+  const day = m.shifts.byShift.find((s) => s.shift === 'Day')
+  assert.deepEqual([day.attendedMinutes, day.idleMinutes, day.breakMinutes], [ali.onSiteMinutes, ali.idleMinutes, ali.breakMinutes])
 })

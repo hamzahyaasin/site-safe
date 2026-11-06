@@ -1,6 +1,6 @@
 const express = require('express')
 
-const { fetchAlerts, fetchDailyActivity, fetchSnapshot, fetchWorkers, fetchZones } = require('./django-api')
+const { fetchAlerts, fetchDailyActivity, fetchShiftSummary, fetchSnapshot, fetchWorkers, fetchZones } = require('./django-api')
 const { incidentEvidence, loadEvidence, zoneEvidence } = require('./evidence')
 const { renderDocx } = require('./render-docx')
 const { renderPdf } = require('./render-pdf')
@@ -56,16 +56,17 @@ async function buildModel({ report_type, date_from, date_to, api_token, tz, incl
     const evidence = await evidenceFor(incidentEvidence(alerts), include_evidence, api_token, api)
     return buildIncidentReport({ alerts, evidence, dateFrom: date_from, dateTo: date_to, tz })
   }
-  const [zones, workers, dailyActivity] = await Promise.all([
+  const [zones, workers, dailyActivity, shiftSummary] = await Promise.all([
     api.fetchZones(api_token),
     api.fetchWorkers(api_token),
     api.fetchDailyActivity(api_token, date_from, date_to, tz),
+    api.fetchShiftSummary(api_token, date_from, date_to),
   ])
   const evidence = await evidenceFor(zoneEvidence(alerts, zones, workers), include_evidence, api_token, api)
-  return buildComplianceReport({ alerts, zones, workers, dailyActivity, evidence, dateFrom: date_from, dateTo: date_to, tz })
+  return buildComplianceReport({ alerts, zones, workers, dailyActivity, shiftSummary, evidence, dateFrom: date_from, dateTo: date_to, tz })
 }
 
-function createApp(api = { fetchAlerts, fetchDailyActivity, fetchSnapshot, fetchWorkers, fetchZones }) {
+function createApp(api = { fetchAlerts, fetchDailyActivity, fetchShiftSummary, fetchSnapshot, fetchWorkers, fetchZones }) {
   const app = express()
   // Called only by the Django backend, never by browsers, so no CORS.
   app.use(express.json())

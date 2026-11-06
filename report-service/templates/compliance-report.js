@@ -1,4 +1,4 @@
-const { UNATTRIBUTED, computeComplianceMetrics } = require('../lib/metrics')
+const { UNATTRIBUTED, computeComplianceMetrics, dayKey } = require('../lib/metrics')
 const { evidenceSection, zoneEvidence } = require('../lib/evidence')
 const { formatDate, formatDuration, formatLabel, plural, was } = require('../lib/format')
 
@@ -11,8 +11,23 @@ const METHOD = [
 ]
 
 /** ``evidence`` is { images } of loaded snapshots, or null when they were not requested. */
-function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], evidence = null, dateFrom, dateTo, tz, generatedAt = new Date() }) {
-  const m = computeComplianceMetrics({ alerts, zones, workers, dailyActivity, dateFrom, dateTo, tz })
+/** "PPE violation 2, Fall 1", or "None". */
+function alertsText(byType) {
+  const parts = Object.entries(byType ?? {})
+    .filter(([, n]) => n > 0)
+    .map(([type, n]) => `${formatLabel(type)} ${n}`)
+  return parts.length ? parts.join(', ') : 'None'
+}
+
+/** A shift run's hours in the report time zone: "22:00–06:00 (+1 day)". */
+function runHours(run, tz) {
+  const time = (iso) => formatDate(iso, tz).split(', ').pop()
+  const nextDay = dayKey(run.end, tz) !== dayKey(run.start, tz) ? ' (+1 day)' : ''
+  return `${time(run.start)}–${time(run.end)}${nextDay}${run.in_progress ? ', in progress' : ''}`
+}
+
+function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], shiftSummary = [], evidence = null, dateFrom, dateTo, tz, generatedAt = new Date() }) {
+  const m = computeComplianceMetrics({ alerts, zones, workers, dailyActivity, shiftSummary, dateFrom, dateTo, tz })
   const ev = evidenceSection({ evidence, selected: zoneEvidence(alerts, zones, workers), alerts, tz, scope: 'zone' })
   const clock = (mins) => (mins === null ? '—' : `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(Math.round(mins % 60)).padStart(2, '0')}`)
 
@@ -99,19 +114,24 @@ function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], evi
             text: 'Sessions start on the first vest report or QR badge sighting of a worker, and end automatically once the worker has not been seen for a set interval, dated to the last sighting. Idle time is time an identified worker stayed still in camera view beyond the inactivity timeout. Workers with neither a vest nor a readable badge have no attendance evidence and do not appear here; this is not absence.',
           },
           {
+            type: 'p',
+            text: "Breaks are idle periods at least the shift's break threshold long (15 minutes when no shift applies), and absences between two sessions that begin and end within the same shift and last at least the threshold. Idle breaks are part of idle time; absences are not part of time on site.",
+          },
+          {
             type: 'table',
-            headers: ['Worker', 'Days with evidence', 'Time on site', 'Idle time', 'Idle share', 'Median first check-in'],
-            widths: [2, 1, 1.2, 1.2, 1, 1.3],
+            headers: ['Worker', 'Days with evidence', 'Time on site', 'Idle time', 'Breaks', 'Idle share', 'Median first check-in'],
+            widths: [1.8, 1, 1.1, 1.1, 1.1, 0.9, 1.2],
             rows: m.attendance.length
               ? m.attendance.map((a) => [
                   a.worker,
                   String(a.days),
                   formatDuration(a.onSiteMinutes),
                   formatDuration(a.idleMinutes),
+                  formatDuration(a.breakMinutes),
                   a.idleShare === null ? '—' : `${Math.round(a.idleShare * 100)}%`,
                   clock(a.medianFirstCheckIn),
                 ])
-              : [['No attendance evidence in this period', '—', '—', '—', '—', '—']],
+              : [['No attendance evidence in this period', '—', '—', '—', '—', '—', '—']],
           },
         ],
       },
@@ -121,8 +141,8 @@ function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], evi
         blocks: [
           {
             type: 'table',
-            headers: ['Date', 'Worker', 'First in', 'Last out', 'On site', 'Idle'],
-            widths: [1.1, 1.8, 1, 1, 1, 1],
+            headers: ['Date', 'Worker', 'First in', 'Last out', 'On site', 'Idle', 'Breaks'],
+            widths: [1.1, 1.8, 1, 1, 1, 1, 1],
             rows: m.dailyActivity.length
               ? m.dailyActivity.map((d) => [
                   d.date,
@@ -131,8 +151,58 @@ function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], evi
                   d.still_open ? 'still on site' : d.last_check_out ? formatDate(d.last_check_out, tz).split(', ').pop() : '—',
                   formatDuration(d.on_site_minutes),
                   formatDuration(d.idle_minutes),
+                  formatDuration(d.break_minutes ?? 0),
                 ])
-              : [['—', 'No attendance evidence', '—', '—', '—', '—']],
+              : [['—', 'No attendance evidence', '—', '—', '—', '—', '—']],
+          },
+        ],
+      },
+      {
+        heading: 'Shift Summaries',
+        blocks: [
+          {
+            type: 'p',
+            text: `One row per run of each active shift that began in the period, dated by the day it starts in the site's time zone; times are shown in ${tz || 'UTC'}. A zone shift covers the workers assigned to that zone and the alerts raised in it; a whole-site shift covers everyone. Workers present are those with attendance evidence during the run; their time on site, idle and break minutes are the daily attendance figures above, clipped to the shift hours. Alerts exclude simulated test alerts. While active shifts exist, PPE, vehicle-proximity and inactivity camera alerts are not recorded outside shift hours; safety-critical alerts always are.`,
+          },
+          {
+            type: 'table',
+            headers: ['Shift', 'Zone', 'Runs', 'Worker-shifts', 'Time on site', 'Idle', 'Breaks', 'Alerts'],
+            widths: [1.4, 1.2, 0.7, 0.9, 1.1, 1, 1, 0.8],
+            rows: m.shifts.byShift.length
+              ? m.shifts.byShift.map((s) => [
+                  s.shift,
+                  s.zone ?? 'Whole site',
+                  String(s.runs),
+                  String(s.workerShifts),
+                  formatDuration(s.attendedMinutes),
+                  formatDuration(s.idleMinutes),
+                  formatDuration(s.breakMinutes),
+                  String(s.alerts),
+                ])
+              : [['No shift ran in this period', '—', '0', '—', '—', '—', '—', '—']],
+          },
+        ],
+      },
+      {
+        heading: 'Shift Runs',
+        level: 2,
+        blocks: [
+          {
+            type: 'table',
+            headers: ['Date', 'Shift', 'Hours', 'Workers present', 'Time on site', 'Idle', 'Breaks', 'Alerts by type'],
+            widths: [1, 1.3, 1.5, 0.9, 1, 0.9, 0.9, 1.8],
+            rows: m.shifts.runs.length
+              ? m.shifts.runs.map((r) => [
+                  r.date,
+                  r.zone_name ? `${r.shift_name} (${r.zone_name})` : r.shift_name,
+                  runHours(r, tz),
+                  String(r.workers_present),
+                  formatDuration(r.attended_minutes),
+                  formatDuration(r.idle_minutes),
+                  formatDuration(r.break_minutes),
+                  alertsText(r.alerts_by_type),
+                ])
+              : [['—', 'No shift ran in this period', '—', '—', '—', '—', '—', '—']],
           },
         ],
       },
@@ -140,4 +210,4 @@ function buildComplianceReport({ alerts, zones, workers, dailyActivity = [], evi
   }
 }
 
-module.exports = { buildComplianceReport, METHOD }
+module.exports = { buildComplianceReport, METHOD, alertsText, runHours }
