@@ -60,6 +60,13 @@ class Zone(models.Model):
     within_capacity_since = models.DateTimeField(
         null=True, blank=True, help_text="When an alerted zone came back within its limit"
     )
+    hot_work_allowed = models.BooleanField(
+        default=False,
+        help_text=(
+            "Zone tagged for hot work (welding, cutting, grinding): a standing permission, so fire/smoke here "
+            "is treated like fire under a hot-work permit unless the fire is growing"
+        ),
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -132,8 +139,9 @@ class HotWorkPermit(models.Model):
     """Authorises welding, cutting or other flame work in one zone for a time window.
 
     Fire or smoke seen in that zone during the window is still recorded and
-    shown, but at reduced severity and linked to the permit; outside a permit
-    it is a critical alert. A permit never hides fire.
+    shown, but at LOW severity, linked to the permit and not pushed or
+    e-mailed; outside a permit it is a critical alert, and so is a growing
+    fire (alerts/fire_policy.py). A permit never hides fire.
     """
 
     zone = models.ForeignKey(Zone, on_delete=models.CASCADE, related_name="hot_work_permits")

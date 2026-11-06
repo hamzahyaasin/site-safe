@@ -6,7 +6,7 @@ import Button from '../components/ui/Button.jsx'
 import Card, { CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card.jsx'
 import DataTable from '../components/ui/DataTable.jsx'
 import Drawer from '../components/ui/Drawer.jsx'
-import Input from '../components/ui/Input.jsx'
+import Input, { Checkbox } from '../components/ui/Input.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import Switch from '../components/ui/Switch.jsx'
 import { IconPencil } from '../components/ui/icons.jsx'
@@ -25,6 +25,17 @@ const TABS = [
 ]
 
 const ROLE_LABEL = { ADMIN: 'Admin', SAFETY_OFFICER: 'Safety Officer', VIEWER: 'Viewer' }
+// Notification routing: a rule's push/e-mail goes to these roles. The API
+// stores an empty notify_roles list for "every role".
+const ROLES = ['ADMIN', 'SAFETY_OFFICER', 'VIEWER']
+
+/** "All roles" or the routed roles, plus the channels a rule notifies on. */
+function describeRouting(row) {
+  const channels = [row.notify_push && 'push', row.notify_email && 'e-mail'].filter(Boolean)
+  if (channels.length === 0) return 'No notifications'
+  const roles = row.notify_roles?.length ? row.notify_roles.map((r) => ROLE_LABEL[r] || r).join(', ') : 'All roles'
+  return `${roles} · ${channels.join(', ')}`
+}
 
 export default function SettingsPage() {
   // Alert rules are site configuration: Admin-only on the server.
@@ -47,7 +58,14 @@ export default function SettingsPage() {
   const setActiveTab = (id) => setParams(id === 'alerts' ? {} : { tab: id }, { replace: true })
 
   const [editingConfig, setEditingConfig] = useState(null)
-  const [editDraft, setEditDraft] = useState({ threshold_seconds: 300, is_enabled: true })
+  const [editDraft, setEditDraft] = useState({
+    threshold_seconds: 300,
+    is_enabled: true,
+    notify_push: true,
+    notify_email: true,
+    all_roles: true,
+    notify_roles: [],
+  })
   const [configError, setConfigError] = useState('')
   const [savingConfig, setSavingConfig] = useState(false)
   const [togglingId, setTogglingId] = useState(null)
@@ -77,6 +95,10 @@ export default function SettingsPage() {
     setEditDraft({
       threshold_seconds: config.threshold_seconds,
       is_enabled: config.is_enabled,
+      notify_push: config.notify_push,
+      notify_email: config.notify_email,
+      all_roles: !config.notify_roles?.length,
+      notify_roles: config.notify_roles || [],
     })
     setConfigError('')
   }
@@ -89,12 +111,19 @@ export default function SettingsPage() {
   async function saveConfigEdit(e) {
     e.preventDefault()
     if (!editingConfig) return
+    if (!editDraft.all_roles && editDraft.notify_roles.length === 0) {
+      setConfigError('Choose at least one role to notify, or notify every role.')
+      return
+    }
     setSavingConfig(true)
     setConfigError('')
     try {
       await updateAlertConfig(editingConfig.id, {
         threshold_seconds: Number(editDraft.threshold_seconds) || 0,
         is_enabled: editDraft.is_enabled,
+        notify_push: editDraft.notify_push,
+        notify_email: editDraft.notify_email,
+        notify_roles: editDraft.all_roles ? [] : ROLES.filter((r) => editDraft.notify_roles.includes(r)),
       })
       toast(`${alertTypeTitle(editingConfig.alert_type)} rule saved`)
       closeEditModal()
@@ -192,6 +221,11 @@ export default function SettingsPage() {
           <span className="text-zinc-500">Immediate</span>
         ),
     },
+    {
+      key: 'routing',
+      header: 'Notifies',
+      render: (row) => <span className="text-zinc-300">{describeRouting(row)}</span>,
+    },
     ...(isAdmin
       ? [
           {
@@ -244,7 +278,7 @@ export default function SettingsPage() {
               <CardTitle>Alert rules</CardTitle>
               <CardDescription>
                 {isAdmin
-                  ? 'Turn alert types on or off and set how long a condition must last before it alerts. SOS, fire and gas are always on.'
+                  ? 'Turn alert types on or off, set how long a condition must last before it alerts, and choose which roles are notified. SOS, fire and gas are always on.'
                   : 'How alerts are configured on this site. Only an Admin can change them.'}
               </CardDescription>
             </CardHeader>
@@ -255,7 +289,7 @@ export default function SettingsPage() {
                 loading={loadingConfigs}
                 emptyTitle="No alert configuration entries yet"
                 rowKey={(row) => row.id}
-                minWidthClass="min-w-[560px]"
+                minWidthClass="min-w-[720px]"
               />
             </CardContent>
           </Card>
@@ -402,6 +436,58 @@ export default function SettingsPage() {
             onChange={(e) => setEditDraft((d) => ({ ...d, threshold_seconds: e.target.value }))}
             hint="How long the condition must last before an alert is raised. 0 alerts immediately."
           />
+          <fieldset className="space-y-3 border-t border-zinc-800 pt-4">
+            <legend className="text-sm font-medium text-zinc-100">Notifications</legend>
+            <SettingRow title="Push" description="Send a push notification to the mobile app.">
+              <Switch
+                checked={editDraft.notify_push}
+                onChange={(val) => setEditDraft((d) => ({ ...d, notify_push: val }))}
+                label="Push notifications"
+              />
+            </SettingRow>
+            <SettingRow title="E-mail" description="Send an e-mail to each recipient.">
+              <Switch
+                checked={editDraft.notify_email}
+                onChange={(val) => setEditDraft((d) => ({ ...d, notify_email: val }))}
+                label="E-mail notifications"
+              />
+            </SettingRow>
+            <SettingRow title="Every role" description="Notify all users. Turn off to choose roles.">
+              <Switch
+                checked={editDraft.all_roles}
+                onChange={(val) => setEditDraft((d) => ({ ...d, all_roles: val }))}
+                label="Notify every role"
+              />
+            </SettingRow>
+            {editDraft.all_roles ? null : (
+              <div className="space-y-2 pl-1" role="group" aria-label="Roles to notify">
+                {ROLES.map((r) => (
+                  <Checkbox
+                    key={r}
+                    label={ROLE_LABEL[r]}
+                    checked={editDraft.notify_roles.includes(r)}
+                    onChange={(e) =>
+                      setEditDraft((d) => ({
+                        ...d,
+                        notify_roles: e.target.checked
+                          ? [...d.notify_roles, r]
+                          : d.notify_roles.filter((x) => x !== r),
+                      }))
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-zinc-500">
+              Each user can still switch push or e-mail off for themselves under Notifications.
+            </p>
+            {editingConfig && ['FIRE', 'SMOKE'].includes(editingConfig.alert_type) ? (
+              <p className="text-xs text-zinc-500">
+                Fire or smoke under a hot-work permit, or in a zone tagged for hot work, is logged at low severity
+                without notifications. A growing fire is always critical and notified.
+              </p>
+            ) : null}
+          </fieldset>
           {configError ? <Alert>{configError}</Alert> : null}
         </form>
       </Drawer>

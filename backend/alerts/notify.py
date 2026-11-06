@@ -1,9 +1,12 @@
 """Push and email notification for new alerts.
 
 Delivery is decided by the effective AlertConfig rule (``notify_push`` /
-``notify_email``) and then by each user's own preferences. It runs on a
-small background pool after the alert commits, so a slow or failing provider
-never delays or rolls back incident storage.
+``notify_email``, and ``notify_roles`` for which roles receive it; empty means
+every role) and then by each user's own preferences. Fire or smoke covered by
+hot work (``Alert.hot_work_covered``, see fire_policy.py) is logged and shown
+live but never pushed or e-mailed. Delivery runs on a small background pool
+after the alert commits, so a slow or failing provider never delays or rolls
+back incident storage.
 """
 
 import logging
@@ -21,17 +24,27 @@ _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="sitesafe-notify")
 RUN_INLINE = False
 
 
-def recipients(channel):
-    """Active users who have not switched this notification channel off."""
+def recipients(channel, roles=()):
+    """Active users in ``roles`` (all roles if empty) who have not switched this channel off."""
     from accounts.models import User
 
     users = User.objects.filter(is_active=True).select_related("preferences")
     out = []
     for user in users:
+        if roles and effective_role(user) not in roles:
+            continue
         prefs = getattr(user, "preferences", None)
         if prefs is None or getattr(prefs, f"notify_{channel}"):
             out.append(user)
     return out
+
+
+def effective_role(user):
+    """The role a user acts with: superusers and legacy is_admin accounts are
+    Admins whatever their role column says, as in User.role_rank."""
+    from accounts.models import Role
+
+    return Role.ADMIN if user.is_superuser or user.is_admin else user.role
 
 
 def _message(alert):
@@ -59,14 +72,14 @@ def deliver(alert_id):
         close_old_connections()
     try:
         alert = Alert.objects.select_related("worker").filter(pk=alert_id).first()
-        if alert is None:
+        if alert is None or alert.hot_work_covered:
             return {"push": 0, "email": 0}
         rule = rule_for_alert(alert)
         title, body = _message(alert)
         sent = {"push": 0, "email": 0}
 
         if rule.notify_push:
-            users = recipients("push")
+            users = recipients("push", rule.notify_roles)
             if users:
                 try:
                     send_push_notification(
@@ -80,7 +93,7 @@ def deliver(alert_id):
                     logger.exception("Push delivery failed for alert %s", alert_id)
 
         if rule.notify_email:
-            emails = [u.email for u in recipients("email") if u.email]
+            emails = [u.email for u in recipients("email", rule.notify_roles) if u.email]
             if emails:
                 try:
                     send_mail(title, body, settings.DEFAULT_FROM_EMAIL, emails, fail_silently=False)

@@ -37,6 +37,7 @@ const emptyForm = {
   boundaries: [],
   camera_ids: '',
   camera_views_overlap: true,
+  hot_work_allowed: false,
   is_active: true,
 }
 
@@ -76,6 +77,7 @@ function zoneToForm(zone) {
     boundaries: zone.boundaries ?? [],
     camera_ids: (zone.camera_ids ?? []).join(', '),
     camera_views_overlap: zone.camera_views_overlap ?? true,
+    hot_work_allowed: zone.hot_work_allowed ?? false,
     is_active: zone.is_active ?? true,
   }
 }
@@ -137,6 +139,7 @@ export default function ZonesPage() {
         boundaries,
         camera_ids: parseCameraIds(form.camera_ids),
         camera_views_overlap: form.camera_views_overlap,
+        hot_work_allowed: form.hot_work_allowed,
         is_active: form.is_active,
       }
       if (editingZone) {
@@ -196,6 +199,11 @@ export default function ZonesPage() {
         <div className="flex flex-wrap gap-1">
           <Badge variant={RISK_BADGE[row.risk_level] || 'neutral'}>{row.risk_level}</Badge>
           {activePermitZones.has(row.id) ? <Badge variant="high">HOT WORK</Badge> : null}
+          {row.hot_work_allowed ? (
+            <Badge variant="neutral" title="Tagged for hot work: a standing permission, like a permit that does not expire">
+              HOT-WORK AREA
+            </Badge>
+          ) : null}
         </div>
       ),
     },
@@ -446,6 +454,13 @@ export default function ZonesPage() {
             hint="On: the head count is the largest single camera count, so nobody is counted twice. Off: the cameras watch separate areas and their counts are added."
             checked={form.camera_views_overlap}
             onChange={(e) => setForm((f) => ({ ...f, camera_views_overlap: e.target.checked }))}
+          />
+
+          <Checkbox
+            label="Hot work allowed here (welding, cutting, grinding)"
+            hint="A standing permission for a workshop or welding bay: fire or smoke here is logged at low severity without notifications, as under a hot-work permit. A growing fire is still critical."
+            checked={form.hot_work_allowed}
+            onChange={(e) => setForm((f) => ({ ...f, hot_work_allowed: e.target.checked }))}
           />
 
           {editingZone ? (

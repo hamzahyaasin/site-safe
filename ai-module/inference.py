@@ -1411,7 +1411,9 @@ def main() -> None:
                     print(f"[ALERT] {restricted_zone.describe(event, camera_id)} → queued")
 
             # FireTracker latches per class until the scene is clear, so no
-            # extra cooldown is needed; the server applies hot-work permits.
+            # extra cooldown is needed. It may add one escalation event when a
+            # confirmed fire starts growing; the server applies hot-work
+            # permits and treats a growing fire as CRITICAL regardless.
             for event in confirmed_fire:
                 if queue_event(outbox, rules, with_model(fire_detection.alert_payload(event, camera_id), fire_version), snapshot):
                     alerts_sent += 1

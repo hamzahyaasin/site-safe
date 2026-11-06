@@ -229,8 +229,9 @@ CHECKOUT_AFTER_MINUTES = int(os.environ.get("CHECKOUT_AFTER_MINUTES", "30"))
 # alert; it is stored under MEDIA_ROOT/alert_snapshots/ and served only to
 # signed-in users through /api/alerts/<id>/snapshot/. Set
 # ALERT_SNAPSHOTS_ENABLED=False to discard incoming images (the model version
-# and confidence are still kept). purge_alert_snapshots deletes images older
-# than ALERT_SNAPSHOT_RETENTION_DAYS; schedule it daily.
+# and confidence are still kept). Images older than
+# ALERT_SNAPSHOT_RETENTION_DAYS are deleted by run_presence_monitor once a day
+# (alerts/retention.py); purge_alert_snapshots does the same by hand.
 ALERT_SNAPSHOTS_ENABLED = os.environ.get("ALERT_SNAPSHOTS_ENABLED", "True").strip().lower() in ("1", "true", "yes")
 ALERT_SNAPSHOT_RETENTION_DAYS = int(os.environ.get("ALERT_SNAPSHOT_RETENTION_DAYS", "30"))
 ALERT_SNAPSHOT_MAX_BYTES = int(os.environ.get("ALERT_SNAPSHOT_MAX_BYTES", str(512 * 1024)))

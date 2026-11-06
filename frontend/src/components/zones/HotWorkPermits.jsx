@@ -22,7 +22,8 @@ function errorText(err) {
 
 /**
  * Hot-work permits: fire or smoke seen in a permitted zone during the permit
- * window is still alerted, at reduced severity and linked to the permit.
+ * window is still logged and shown, at LOW severity, linked to the permit and
+ * without push or e-mail. A growing fire is critical whatever the permit.
  */
 export default function HotWorkPermits({ zones, permits, loading, error, canIssue, onIssue, onRevoke }) {
   const { toast, confirm } = useFeedback()
@@ -75,8 +76,9 @@ export default function HotWorkPermits({ zones, permits, loading, error, canIssu
       <CardHeader>
         <CardTitle>Hot-Work Permits</CardTitle>
         <CardDescription>
-          Fire or smoke seen in a zone with an active permit is still recorded and shown, at lower severity
-          and linked to the permit. Outside a permit it is critical. Permits never hide fire.
+          Fire or smoke seen in a zone with an active permit is still recorded and shown, at low severity,
+          linked to the permit and without push or e-mail. Outside a permit it is critical, and so is a fire
+          that is growing, permit or not. Permits never hide fire.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

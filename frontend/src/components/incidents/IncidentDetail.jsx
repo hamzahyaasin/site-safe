@@ -25,6 +25,22 @@ export default function IncidentDetail({ alert }) {
         value={<Badge variant={severityBadgeVariant(alert.severity)}>{alert.severity}</Badge>}
       />
       <DetailField label="Source" value={sourceLabel(alert.source)} />
+      {alert.hot_work_permit || alert.hot_work_covered ? (
+        <DetailField
+          label="Hot work"
+          value={
+            alert.hot_work_covered ? (
+              <Badge variant="neutral" title="Logged and shown, but not pushed or e-mailed">
+                Covered · not notified
+              </Badge>
+            ) : (
+              <Badge variant="critical" title="Fire was growing, so the hot-work permit did not cover it">
+                Permit overridden · fire growing
+              </Badge>
+            )
+          }
+        />
+      ) : null}
       {alert.confidence != null ? (
         <DetailField label="Confidence" value={`${Math.round(alert.confidence * 100)}%`} />
       ) : null}

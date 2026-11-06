@@ -2,7 +2,8 @@
 
 A zone-specific rule overrides the global rule (``zone`` null) for the same
 alert type. When neither exists the built-in default applies: enabled, with
-push and email notification on. SOS, FIRE and GAS can never be disabled: a
+push and email notification on for every role. ``notify_roles`` routes a
+rule's notifications to some roles only; empty means every role. SOS, FIRE and GAS can never be disabled: a
 panic button, a fire or a gas leak must always reach the command centre (hot
 work is handled by permits, which lower severity, never by switching fire
 alerts off).
@@ -23,6 +24,7 @@ class EffectiveRule:
     threshold_seconds: int = DEFAULT_THRESHOLD_SECONDS
     notify_push: bool = True
     notify_email: bool = True
+    notify_roles: tuple[str, ...] = ()  # empty: every role
     config_id: int | None = None
 
 
@@ -33,6 +35,7 @@ def _from_config(cfg: AlertConfig) -> EffectiveRule:
         threshold_seconds=cfg.threshold_seconds,
         notify_push=cfg.notify_push,
         notify_email=cfg.notify_email,
+        notify_roles=tuple(cfg.notify_roles or ()),
         config_id=cfg.pk,
     )
 

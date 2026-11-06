@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.models import Role
 from sitemap.models import Zone
 from sitesafe.validation import validate_bbox, validate_location
 from workers.models import Worker
@@ -44,6 +45,7 @@ class AlertSerializer(serializers.ModelSerializer):
             "model_version",
             "event_id",
             "hot_work_permit",
+            "hot_work_covered",
             "is_resolved",
             "timestamp",
             "resolved_at",
@@ -56,6 +58,7 @@ class AlertSerializer(serializers.ModelSerializer):
             "model_version",
             "event_id",
             "hot_work_permit",
+            "hot_work_covered",
             "timestamp",
             "resolved_at",
         )
@@ -189,6 +192,15 @@ class CameraEventSerializer(serializers.Serializer):
     # one self-contained document and idempotency stays a single check.
     model_version = serializers.CharField(required=False, allow_blank=True, default="", max_length=128)
     snapshot = serializers.CharField(required=False, allow_blank=True, default="", trim_whitespace=False)
+    # Fire growth from the camera's fire tracker: ``growing`` when the flame
+    # area rose by more than 50% across its rolling window, and that ratio.
+    # A growing FIRE is CRITICAL whatever the hot-work cover (fire_policy.py).
+    growing = serializers.BooleanField(required=False, default=False)
+    growth_ratio = serializers.FloatField(required=False, allow_null=True, default=None, min_value=0.0)
+    # Set on the tracker's second event for a fire it already reported, sent
+    # once the flame starts growing. Only a hot-work-covered first alert
+    # needs it (fire_policy.redundant_escalation).
+    escalation = serializers.BooleanField(required=False, default=False)
 
     def validate_snapshot(self, value):
         return decode_snapshot(value) if value else None
@@ -361,19 +373,49 @@ class AlertConfigSerializer(serializers.ModelSerializer):
             "threshold_seconds",
             "notify_email",
             "notify_push",
+            "notify_roles",
             "updated_at",
         )
         read_only_fields = ("id", "zone_name", "updated_at")
+        # DRF derives uniqueness validators from each UniqueConstraint but
+        # drops its condition, so a zone rule clashed with the global rule of
+        # the same type. validate() checks the two conditional constraints.
+        validators = []
+        extra_kwargs = {"alert_type": {"validators": []}}
 
     def get_zone_name(self, obj):
         if obj.zone_id:
             return obj.zone.name
         return "Global"
 
+    def validate(self, attrs):
+        """One global rule per alert type, and one rule per zone and type."""
+        zone = attrs.get("zone", getattr(self.instance, "zone", None))
+        alert_type = attrs.get("alert_type", getattr(self.instance, "alert_type", None))
+        clash = AlertConfig.objects.filter(alert_type=alert_type, zone=zone)
+        if self.instance is not None:
+            clash = clash.exclude(pk=self.instance.pk)
+        if clash.exists():
+            where = f"zone {zone.name}" if zone else "the whole site"
+            raise serializers.ValidationError(f"A {alert_type} rule for {where} already exists.")
+        return attrs
+
     def validate_threshold_seconds(self, value):
         if value < 0:
             raise serializers.ValidationError("threshold_seconds must be zero or greater.")
         return value
+
+    def validate_notify_roles(self, value):
+        """Role values only, stored once each in Role order; an empty list means every role."""
+        if not isinstance(value, list):
+            raise serializers.ValidationError("notify_roles must be a list of roles.")
+        valid = list(Role.values)
+        unknown = [r for r in value if r not in valid]
+        if unknown:
+            raise serializers.ValidationError(
+                f"Unknown role(s): {', '.join(map(str, unknown))}. Use {', '.join(valid)}."
+            )
+        return [r for r in valid if r in value]
 
     def validate(self, attrs):
         from .rules import ALWAYS_ENABLED

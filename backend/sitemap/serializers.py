@@ -20,6 +20,7 @@ class ZoneSerializer(serializers.ModelSerializer):
             "camera_ids",
             "max_occupancy",
             "camera_views_overlap",
+            "hot_work_allowed",
             "capacity_alerted_at",
             "is_active",
             "created_at",

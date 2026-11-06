@@ -98,7 +98,14 @@ class Alert(models.Model):
         null=True,
         blank=True,
         related_name="alerts",
-        help_text="Active hot-work permit covering this fire/smoke alert, if any",
+        help_text="Hot-work permit active in the zone when this fire/smoke alert was raised, if any",
+    )
+    hot_work_covered = models.BooleanField(
+        default=False,
+        help_text=(
+            "Fire/smoke covered by a hot-work permit or the zone's hot-work tag: stored and shown "
+            "at LOW severity, but not pushed or e-mailed"
+        ),
     )
     is_resolved = models.BooleanField(default=False)
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -148,6 +155,11 @@ class AlertConfig(models.Model):
     )
     notify_email = models.BooleanField(default=True)
     notify_push = models.BooleanField(default=True)
+    notify_roles = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Roles (accounts.Role values) that receive push/e-mail for this rule; empty means every role",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

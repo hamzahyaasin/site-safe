@@ -378,7 +378,13 @@ class CameraEventView(APIView):
                 {"status": "suppressed", "alert_type": alert.alert_type, "reason": "Camera's zone is not restricted."},
                 status=status.HTTP_202_ACCEPTED,
             )
-        fire_policy.apply(alert, zone)
+        if data["escalation"] and fire_policy.redundant_escalation(alert):
+            return Response(
+                {"status": "suppressed", "alert_type": alert.alert_type,
+                 "reason": "This fire was already reported as uncovered and CRITICAL."},
+                status=status.HTTP_202_ACCEPTED,
+            )
+        fire_policy.apply(alert, zone, growing=data["growing"], growth_ratio=data["growth_ratio"])
         if data["snapshot"] and settings.ALERT_SNAPSHOTS_ENABLED:
             # Written before the insert so the alert is broadcast once, with
             # its snapshot; a random name keeps files unguessable.

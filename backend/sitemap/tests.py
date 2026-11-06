@@ -155,14 +155,16 @@ class FirePolicyTests(APITestCase):
     def test_fire_inside_permit_is_downgraded_not_dropped(self):
         r = self.fire("CAM-02")
         self.assertEqual(r.status_code, 201)
-        self.assertEqual(r.data["severity"], "MEDIUM")
+        self.assertEqual(r.data["severity"], "LOW")
         self.assertEqual(r.data["hot_work_permit"], self.permit.id)
+        self.assertTrue(r.data["hot_work_covered"])
         self.assertIn("within hot-work permit", r.data["description"])
 
     def test_fire_elsewhere_is_critical_whatever_the_camera_says(self):
         r = self.fire("CAM-03", severity="LOW")
         self.assertEqual(r.data["severity"], "CRITICAL")
         self.assertIsNone(r.data["hot_work_permit"])
+        self.assertFalse(r.data["hot_work_covered"])
         self.assertIn("no active hot-work permit in Bay 3", r.data["description"])
 
     def test_smoke_levels(self):
