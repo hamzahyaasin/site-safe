@@ -93,6 +93,23 @@ void keep_wifi() {
   if (WiFi.status() == WL_CONNECTED) return;
   uint32_t now = millis();
   if (now - last_wifi_try < WIFI_RETRY_MS && last_wifi_try != 0) return;
+  if (last_wifi_try != 0) {  // say why the previous attempt failed
+    wl_status_t s = WiFi.status();
+    Serial.printf("[wifi] not connected: %s\n",
+                  s == WL_NO_SSID_AVAIL   ? "network not found (out of range, or not 2.4 GHz)"
+                  : s == WL_CONNECT_FAILED ? "refused (wrong password, or the hotspot blocks this device)"
+                  : s == WL_CONNECTION_LOST ? "connection lost"
+                                            : "no answer from the network");
+    WiFi.disconnect();
+    int n = WiFi.scanNetworks();
+    int found = -1;
+    for (int i = 0; i < n && found < 0; ++i)
+      if (WiFi.SSID(i) == WIFI_SSID) found = i;
+    if (found < 0) Serial.printf("[wifi] %s not seen in a scan of %d networks\n", WIFI_SSID, n);
+    else Serial.printf("[wifi] %s seen: channel %ld, signal %ld dBm\n", WIFI_SSID,
+                       static_cast<long>(WiFi.channel(found)), static_cast<long>(WiFi.RSSI(found)));
+    WiFi.scanDelete();
+  }
   last_wifi_try = now;
   Serial.printf("[wifi] connecting to %s\n", WIFI_SSID);
   WiFi.disconnect();
