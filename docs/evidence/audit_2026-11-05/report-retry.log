@@ -1,0 +1,43 @@
+
+> report-service@1.0.0 test
+> node --test test/*.test.js
+
+(node:40061) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ validation (9.5255ms)
+✔ generates a PDF and passes the period and time zone to the API (50.650542ms)
+✔ evidence snapshots are fetched with the user's token, and only when asked for (16.930666ms)
+✔ upstream API failures are reported with their status (2.422708ms)
+(node:40062) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reads the size of a JPEG and rejects anything else (1.276792ms)
+✔ incident evidence: critical first, then newest; simulated and snapshot-less alerts never (0.132083ms)
+✔ zone evidence: at most two per zone, zones in order, unattributed last (0.121917ms)
+✔ a snapshot that cannot be fetched or read is left out, not fatal (0.204292ms)
+✔ incident report: numbered figures, captions, and the log points to them (8.940084ms)
+✔ the report says what is missing instead of hiding it (0.94475ms)
+✔ safety report: evidence by zone names the zone in each caption (1.548042ms)
+✔ figures are embedded as images in DOCX and PDF (44.302208ms)
+✔ a snapshot is only ever fetched from the API host, so the token stays there (0.587667ms)
+✔ day keys follow the report time zone (10.6785ms)
+✔ incident metrics exclude simulated alerts from figures but keep them in the log (0.2715ms)
+✔ compliance metrics attribute zones and count violation-free days (1.337959ms)
+✔ empty period gives zeros, not optimistic percentages (0.144959ms)
+✔ a gas monitor alert names its zone and is not an unidentified person (0.359292ms)
+(node:40064) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ both report types render to DOCX and PDF (70.464333ms)
+✔ compliance report states its method and has no compliance percentage (0.699666ms)
+✔ daily attendance rows show carried-over and open sessions honestly (0.489916ms)
+✔ long incident logs paginate and disclose truncation (139.765833ms)
+✔ the log count reads as English (0.550583ms)
+✔ empty period renders (1.833458ms)
+✔ pdf text is restricted to encodable characters (0.051833ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 370.031375

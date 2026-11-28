@@ -1,0 +1,10 @@
+
+> sitesafe-mobile@1.0.0 test
+> jest --ci --runInBand
+
+
+Test Suites: 5 passed, 5 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+Time:        0.704 s, estimated 1 s
+Ran all test suites.

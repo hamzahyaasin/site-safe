@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-05",
+  "sha256": {
+    "docs/SiteSafe_FYP_Report_V7.docx": "b55d2c022a199e61a3cc9d93105321aefa33599c5a1b42604988ee87b01bdb2a",
+    "docs/SiteSafe_FYP_Report_V8.docx": "6c23acf83a3623f84048ce0f7d697ea86123970510ae50ad15b5e6bb6544e95b",
+    "docs/SiteSafe_FYP_Report_V8.pdf": "ac2b89c4ef0b9984d338ba18df6f4c104d747363816fc96bb43b61fa6324d823",
+    "docs/report_v8_content.py": "414ed34bcbb96ae54c2c41a116695986be83b0ed6c3ebefde09639147e546988",
+    "docs/build_report_v8.py": "bd05132902c0a833b072c3eb3544ad227ce0c11d4c015707a6199688b2ab1614",
+    "docs/update_fyp_report.py": "b24fce472ad5b960505677bf56322e41c72c2b1957299d337881f1399054640d",
+    "docs/figures/make_figures.py": "df05d1e30c93f452eaf870508d7b638e40c899de685563496ff613a3d1ce4744",
+    "docs/figures/make_charts.py": "cbeaca63b069ae6dfc621293e774700a1ed922cb8da42520ee6502da71fa9c86"
+  },
+  "git_status": " M .claude/launch.json\n M firmware/smart_vest/smart_vest.ino\n M mobile/package-lock.json\n M mobile/package.json\n?? docs/REPORT_CORRECTION_PLAN_2026-11-05.md\n?? docs/REPORT_CORRECTION_PROMPTS_2026-11-05.md\n?? docs/REPORT_V8_JUDGE_AUDIT_2026-11-05.md\n?? docs/Revised_FYP_SOP.pdf\n?? docs/evidence/audit_2026-11-05/\n"
+}

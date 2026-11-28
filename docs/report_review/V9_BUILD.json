@@ -1,0 +1,11 @@
+{
+  "source": "/Users/hamza/code/site-safe/docs/SiteSafe_FYP_Report_V8.docx",
+  "source_sha256": "2c5cc321c18ff8f1917e0e791d3519f2822c89eb14af72a24f38083d3cc292de",
+  "output": "/Users/hamza/code/site-safe/docs/SiteSafe_FYP_Report_V9.docx",
+  "changes": 80,
+  "phases": [
+    1,
+    2,
+    3
+  ]
+}

@@ -1,0 +1,1099 @@
+{
+  "method": "Normal-style prose >=12 whitespace words; abstract and chapters only; headings, short caption paragraphs (18 whitespace words or fewer starting Table or Figure), tables, objectives and SDG lists excluded. Regex tokenization and sentence splitting. MATTR window 50. Overlap requires a five-token exact match to V8 highlighted words, with conflicting matches excluded.",
+  "sections": [
+    {
+      "section": "Abstract",
+      "paragraphs": 3,
+      "words": 511,
+      "sentences": 17,
+      "mean": 30.1,
+      "median": 31,
+      "sd": 16.1,
+      "min": 5,
+      "max": 63,
+      "over40": 23.5,
+      "mean_para": 170.3,
+      "mattr50": 0.847,
+      "old_highlight_overlap": 16
+    },
+    {
+      "section": "Chapter 1",
+      "paragraphs": 10,
+      "words": 532,
+      "sentences": 29,
+      "mean": 18.3,
+      "median": 17,
+      "sd": 8.0,
+      "min": 7,
+      "max": 40,
+      "over40": 0.0,
+      "mean_para": 53.2,
+      "mattr50": 0.86,
+      "old_highlight_overlap": 63
+    },
+    {
+      "section": "Chapter 2",
+      "paragraphs": 9,
+      "words": 492,
+      "sentences": 31,
+      "mean": 15.9,
+      "median": 15,
+      "sd": 5.3,
+      "min": 3,
+      "max": 29,
+      "over40": 0.0,
+      "mean_para": 54.7,
+      "mattr50": 0.89,
+      "old_highlight_overlap": 74
+    },
+    {
+      "section": "Chapter 3",
+      "paragraphs": 38,
+      "words": 2054,
+      "sentences": 110,
+      "mean": 18.7,
+      "median": 18.0,
+      "sd": 8.3,
+      "min": 4,
+      "max": 54,
+      "over40": 1.8,
+      "mean_para": 54.1,
+      "mattr50": 0.84,
+      "old_highlight_overlap": 277
+    },
+    {
+      "section": "Chapter 4",
+      "paragraphs": 30,
+      "words": 2751,
+      "sentences": 131,
+      "mean": 21,
+      "median": 21,
+      "sd": 9.5,
+      "min": 4,
+      "max": 45,
+      "over40": 0.8,
+      "mean_para": 91.7,
+      "mattr50": 0.833,
+      "old_highlight_overlap": 290
+    },
+    {
+      "section": "Chapter 5",
+      "paragraphs": 14,
+      "words": 939,
+      "sentences": 52,
+      "mean": 18.1,
+      "median": 18.0,
+      "sd": 7.0,
+      "min": 4,
+      "max": 36,
+      "over40": 0.0,
+      "mean_para": 67.1,
+      "mattr50": 0.867,
+      "old_highlight_overlap": 140
+    },
+    {
+      "section": "Chapter 6",
+      "paragraphs": 5,
+      "words": 425,
+      "sentences": 21,
+      "mean": 20.2,
+      "median": 22,
+      "sd": 9.0,
+      "min": 5,
+      "max": 43,
+      "over40": 4.8,
+      "mean_para": 85,
+      "mattr50": 0.864,
+      "old_highlight_overlap": 61
+    }
+  ],
+  "paragraphs": [
+    {
+      "paragraph_index": 20,
+      "chapter": "Abstract",
+      "words": 134,
+      "sentences": 5,
+      "mean_sentence": 26.8,
+      "numeric_fraction": 0.0,
+      "text": "On most construction sites, safety depends on officers walking the site and on CCTV that is largely passive. Neither gives continuous oversight, and neither leaves much evidence that safety controls were followed. The tools we reviewed each cover part of the problem: CCTV records without analysing, smart helmets and fatigue sensors each watch one hazard, PPE detection research reports image accuracy without alerting or identifying anyone, and mobile safety apps digitise inspections that people still carry out by hand. Site-Safe is a camera-first safety compliance system that detects hazards from site cameras, identifies the workers involved, alerts supervisors on web and mobile clients in real time and keeps an auditable record for each worker. This report describes its design, implementation and evaluation, and keeps what was measured apart from what remains to be verified."
+    },
+    {
+      "paragraph_index": 21,
+      "chapter": "Abstract",
+      "words": 216,
+      "sentences": 6,
+      "mean_sentence": 36,
+      "numeric_fraction": 0.018518518518518517,
+      "text": "On the camera side, a ten-class YOLO11-medium PPE detector raises one alert per person for each violation, and QR badges identify workers and place them in a camera's zone. Alongside it run pose-based fall detection, per-person vehicle proximity warnings, danger areas drawn on the live picture, inactivity and break tracking within administrator-defined shifts, and a trained fire and smoke detector, whose alerts are logged at low severity without notification under a hot-work permit unless the fire is growing. Camera events carry their evidence frame and model version, wait in a local outbox and are posted with per-camera device tokens to a Django REST and WebSocket backend on PostgreSQL. The backend provides role-based access control, alert rules with role-based routing, push and e-mail notification, zone head counts, automatic attendance timelines, and DOCX and PDF reports with evidence and shift summaries. The clients are a React command centre with a live camera grid, a site map and a zone utilisation heat map, and a React Native (Expo) mobile app with the same map and live pictures, worker activity and alert configuration. A Smart Vest (an ESP32 with an SOS button) and a fixed zone gas monitor (an ESP32 with an MQ-2 sensor) were bench-tested over Wi-Fi; the vest's GPS receiver was not fitted."
+    },
+    {
+      "paragraph_index": 22,
+      "chapter": "Abstract",
+      "words": 161,
+      "sentences": 6,
+      "mean_sentence": 26.833333333333332,
+      "numeric_fraction": 0.09937888198757763,
+      "text": "All 651 automated tests passed on 6 November 2026. On a single Apple M4 machine, events reached the dashboard with a 95th-percentile latency of about 40 ms, all 100 events queued during a five-minute outage were stored exactly once about 30 s after the API returned, a two-hour soak missed none of 1,431 probes, and all detectors, fire included, ran at 16 frames per second on the laptop GPU. Detection is the weaker side. The PPE model reached an mAP@0.5 of 0.562 on the held-out split, but missing-equipment classes are poor (no-gloves 0.062, no-boots 0.130), and since the published split puts near-duplicate images in both training and test data, the score is likely to be optimistic. The fire and smoke model reached 0.787. Camera features were verified end to end with test videos and a webcam, and the newest features with injected events; QR range tests, GPS, push delivery to a phone and real-site footage are outstanding."
+    },
+    {
+      "paragraph_index": 236,
+      "chapter": "Chapter 1",
+      "words": 79,
+      "sentences": 3,
+      "mean_sentence": 26.333333333333332,
+      "numeric_fraction": 0.12658227848101267,
+      "text": "On a large construction site in Pakistan, dozens of workers move across several floors and zones, often beside heavy machinery, while one or two safety officers try to keep track of them. The International Labour Organization estimated in 2015 that at least 108,000 construction workers die at work each year, about 30 percent of all fatal occupational injuries [1]. Pakistan's Labour Force Survey 2020\u201321 placed 9.5 percent of the country's 67.25 million employed people in construction [2]."
+    },
+    {
+      "paragraph_index": 237,
+      "chapter": "Chapter 1",
+      "words": 45,
+      "sentences": 3,
+      "mean_sentence": 15,
+      "numeric_fraction": 0.0,
+      "text": "Safety on these sites relies on officers patrolling work areas, checking for violations and responding to incidents. An officer cannot observe every worker at once. Gas or heat build-up may also go unnoticed, and a fall or equipment strike may occur before anyone can respond."
+    },
+    {
+      "paragraph_index": 238,
+      "chapter": "Chapter 1",
+      "words": 51,
+      "sentences": 3,
+      "mean_sentence": 17,
+      "numeric_fraction": 0.0392156862745098,
+      "text": "Deep learning provides methods for analysing images [3], including the construction safety applications reviewed in [8]. In Site-Safe, cameras detect hazards, printed QR codes identify workers, and a mobile app delivers alerts to supervisors. The system brings these functions together to record the worker, location and time associated with a violation."
+    },
+    {
+      "paragraph_index": 240,
+      "chapter": "Chapter 1",
+      "words": 44,
+      "sentences": 2,
+      "mean_sentence": 22,
+      "numeric_fraction": 0.0,
+      "text": "The project addresses the need for continuous safety monitoring that connects a detected hazard to the worker involved and alerts the responsible staff. Site-Safe combines camera monitoring, worker identification, web and mobile alerts, and a record of each worker's incidents to support this process."
+    },
+    {
+      "paragraph_index": 241,
+      "chapter": "Chapter 1",
+      "words": 49,
+      "sentences": 4,
+      "mean_sentence": 12.25,
+      "numeric_fraction": 0.0,
+      "text": "The design addresses four practical gaps in manual monitoring. Supervisors have limited coverage of the site, and patrols may discover an incident only after it has occurred. Identifying the worker involved also takes time. Finally, separate records make it difficult to connect a worker's compliance history, activity and incidents."
+    },
+    {
+      "paragraph_index": 255,
+      "chapter": "Chapter 1",
+      "words": 84,
+      "sentences": 3,
+      "mean_sentence": 28,
+      "numeric_fraction": 0.023809523809523808,
+      "text": "The project covers the design and prototype implementation of Site-Safe: the vision pipeline with QR identification and fall, proximity, fire and smoke detection, the Django REST backend, the React web dashboard, the React Native mobile app and automated compliance reports. Also in scope, over Wi-Fi, are the supplementary Smart Vest (an ESP32 with an SOS button and a GPS receiver) and fixed zone gas monitors, with their firmware and a labelled simulator. The prototype vest was built without its GPS receiver (Section 3.10)."
+    },
+    {
+      "paragraph_index": 256,
+      "chapter": "Chapter 1",
+      "words": 37,
+      "sentences": 2,
+      "mean_sentence": 18.5,
+      "numeric_fraction": 0.0,
+      "text": "Workforce activity monitoring (presence, idleness and breaks within administrator-defined shifts) and compliance documentation are also included. In fire safety, permitted flame work is logged at low severity without notification, but a growing fire is treated as uncontrolled."
+    },
+    {
+      "paragraph_index": 257,
+      "chapter": "Chapter 1",
+      "words": 43,
+      "sentences": 2,
+      "mean_sentence": 21.5,
+      "numeric_fraction": 0.0,
+      "text": "Site-Safe targets outdoor civil construction sites, not factory floors, mines or marine environments. Because a QR badge must be readable to identify anyone, it works best at checkpoints and camera-covered work zones and cannot follow people across every square metre of a site."
+    },
+    {
+      "paragraph_index": 261,
+      "chapter": "Chapter 1",
+      "words": 40,
+      "sentences": 3,
+      "mean_sentence": 13.333333333333334,
+      "numeric_fraction": 0.0,
+      "text": "Site-Safe records violations with evidence and worker identity when available. These records and the generated reports give supervisors information they can use to review safety practices. The mobile app makes alerts available while supervisors are away from the control room."
+    },
+    {
+      "paragraph_index": 268,
+      "chapter": "Chapter 1",
+      "words": 60,
+      "sentences": 4,
+      "mean_sentence": 15,
+      "numeric_fraction": 0.08333333333333333,
+      "text": "Chapter 2 reviews existing systems and research. Chapter 3 presents the design, requirements, workflow and changes since the proposal, and Chapter 4 the implementation. Chapter 5 reports testing and measurements, and Chapter 6 compares the outcomes with the objectives. The appendices contain a user manual, an installation guide, the API and database reference, the test evidence and further design detail."
+    },
+    {
+      "paragraph_index": 272,
+      "chapter": "Chapter 2",
+      "words": 31,
+      "sentences": 2,
+      "mean_sentence": 15.5,
+      "numeric_fraction": 0.0,
+      "text": "We reviewed commercial products and research to identify the functions needed for Site-Safe. The following sections describe what each approach monitors and how its reported capabilities relate to the project's requirements."
+    },
+    {
+      "paragraph_index": 274,
+      "chapter": "Chapter 2",
+      "words": 61,
+      "sentences": 4,
+      "mean_sentence": 15.25,
+      "numeric_fraction": 0.08196721311475409,
+      "text": "CCTV monitoring depends on the operator noticing an incident in the available footage. Stainer et al. discuss an earlier experiment in which observers detected 83 percent of incidents on four monitors and 64 percent on sixteen. They also describe UK control rooms with between 27 and 520 cameras per operator [4]. Site-Safe uses camera footage as input to automated hazard detection."
+    },
+    {
+      "paragraph_index": 276,
+      "chapter": "Chapter 2",
+      "words": 56,
+      "sentences": 4,
+      "mean_sentence": 14,
+      "numeric_fraction": 0.017857142857142856,
+      "text": "Smartwatches monitor signals such as heart rate. Apple Watch can also contact emergency services after detecting a hard fall, subject to its response and immobility conditions [5]. For construction use, connectivity, battery life, resistance to dust and impact, and cost per worker need consideration. These devices also provide no camera view of PPE or surrounding hazards."
+    },
+    {
+      "paragraph_index": 278,
+      "chapter": "Chapter 2",
+      "words": 53,
+      "sentences": 3,
+      "mean_sentence": 17.666666666666668,
+      "numeric_fraction": 0.03773584905660377,
+      "text": "SmartCap uses a sensor in a helmet or headband to measure brain activity and warn vehicle operators of fatigue [6]. Awolusi et al. review wearable devices for monitoring location, proximity and physiological strain in construction [7]. Their different sensing functions help explain why monitoring several hazards may require multiple devices and associated records."
+    },
+    {
+      "paragraph_index": 280,
+      "chapter": "Chapter 2",
+      "words": 40,
+      "sentences": 2,
+      "mean_sentence": 20,
+      "numeric_fraction": 0.2,
+      "text": "Computer vision for construction safety is an active research area [8]. Real-time PPE detection usually uses the YOLO family, introduced by Redmon et al. [9] and developed through YOLOv3 [10] and YOLOv7 [11] up to YOLO11 [12]."
+    },
+    {
+      "paragraph_index": 281,
+      "chapter": "Chapter 2",
+      "words": 70,
+      "sentences": 5,
+      "mean_sentence": 14,
+      "numeric_fraction": 0.08571428571428572,
+      "text": "Nath, Behzadan and Paal compared three YOLOv3-based approaches for detecting hard hats and vests. Their best approach achieved 72.3% mAP at 11 frames per second on a laptop [13]. Computer vision has also been applied to safety-harness detection [14]. Fang et al. discuss the limited adoption of these methods on construction sites [8]. Site-Safe builds on this work by connecting detection to worker identification, alerts and incident records."
+    },
+    {
+      "paragraph_index": 283,
+      "chapter": "Chapter 2",
+      "words": 63,
+      "sentences": 4,
+      "mean_sentence": 15.75,
+      "numeric_fraction": 0.047619047619047616,
+      "text": "Raghunath and Ghaffar built an IoT smart helmet combining GPS, temperature and humidity sensing for heat stress with an accelerometer for falls [15]. Without vision, though, it can neither check PPE nor identify a worker from a camera. Pillar Technologies' site sensors report temperature, humidity, dust, noise and volatile compounds [16], and Triax's worker-worn clip reports falls and attendance [17]. Neither checks PPE."
+    },
+    {
+      "paragraph_index": 285,
+      "chapter": "Chapter 2",
+      "words": 57,
+      "sentences": 3,
+      "mean_sentence": 19,
+      "numeric_fraction": 0.05263157894736842,
+      "text": "Mobile apps such as SafetyCulture (now Mitti) [18] and Safesite [19] digitise checklists, inspections and incident reports. SafetyCulture also connects environmental sensors that notify chosen people when a reading goes out of range [20]. Hazards are still mostly observed and recorded by people, however, and as described, neither platform analyses camera footage or identifies the worker involved."
+    },
+    {
+      "paragraph_index": 289,
+      "chapter": "Chapter 2",
+      "words": 61,
+      "sentences": 4,
+      "mean_sentence": 15.25,
+      "numeric_fraction": 0.01639344262295082,
+      "text": "The sources reviewed in Table 2.1 describe different combinations of sensing and safety-management functions. Within that comparison, Site-Safe brings together camera-based PPE detection, QR worker identification, activity monitoring, compliance reports, and web and mobile access. The comparison is limited to the cited systems and their described capabilities. The project's contribution is the implementation and evaluation of these functions within one prototype."
+    },
+    {
+      "paragraph_index": 293,
+      "chapter": "Chapter 3",
+      "words": 45,
+      "sentences": 4,
+      "mean_sentence": 11.25,
+      "numeric_fraction": 0.0,
+      "text": "Site-Safe uses three layers. Edge devices capture and analyse site data. The network layer transfers the resulting events, and the application layer stores them, applies system rules and serves the web and mobile clients. This organisation defines the responsibilities and interfaces of the main components."
+    },
+    {
+      "paragraph_index": 294,
+      "chapter": "Chapter 3",
+      "words": 87,
+      "sentences": 4,
+      "mean_sentence": 21.75,
+      "numeric_fraction": 0.04597701149425287,
+      "text": "On the site itself, cameras run YOLOv11 inference for PPE and other hazards and read the QR code printed on each worker's helmet, so identification needs no electronics on the person. A Smart Vest with an SOS button and GPS covers workers outside camera view, and fixed monitors check zones for gas. The backend evaluates alert rules, keeps compliance records and updates both clients in real time. Figure 3.1 shows the use cases of Table 3.4, and Figure 3.2 the people and devices around the system."
+    },
+    {
+      "paragraph_index": 307,
+      "chapter": "Chapter 3",
+      "words": 69,
+      "sentences": 4,
+      "mean_sentence": 17.25,
+      "numeric_fraction": 0.057971014492753624,
+      "text": "Tier 1 (Edge): an edge computer runs the inference pipeline on IP camera feeds. A Raspberry Pi 5 or Jetson-class unit was proposed, but the prototype uses a laptop GPU (Section 3.10). PPE detection runs on every frame, the person and vehicle detector, QR reading and pose model on every third, and the fire and smoke model on every fifth. ESP32 vests and gas monitors report over Wi-Fi."
+    },
+    {
+      "paragraph_index": 308,
+      "chapter": "Chapter 3",
+      "words": 44,
+      "sentences": 2,
+      "mean_sentence": 22,
+      "numeric_fraction": 0.022727272727272728,
+      "text": "Tier 2 (Network): cameras post events over HTTP with per-camera device tokens and hold them in a local outbox while the server is unreachable. Vests and gas monitors post with their own tokens, and an MQTT broker also accepts vest messages from a gateway."
+    },
+    {
+      "paragraph_index": 309,
+      "chapter": "Chapter 3",
+      "words": 35,
+      "sentences": 2,
+      "mean_sentence": 17.5,
+      "numeric_fraction": 0.02857142857142857,
+      "text": "Tier 3 (Application): a Django REST backend applies rules, geofence checks and activity tracking and stores the results in PostgreSQL. It pushes changes to clients over WebSockets and sends push notifications through Firebase Cloud Messaging."
+    },
+    {
+      "paragraph_index": 311,
+      "chapter": "Chapter 3",
+      "words": 67,
+      "sentences": 3,
+      "mean_sentence": 22.333333333333332,
+      "numeric_fraction": 0.05970149253731343,
+      "text": "Data moves through the tiers in three flows. Confirmed camera events carry the worker's badge and an evidence frame; vest positions and SOS presses arrive over HTTP or MQTT; and configuration (zones, cameras, rules, permits and shifts) goes from the clients to the database, which the cameras poll. Figure 3.4 shows them as a Level-1 data flow diagram and Section 3.9 gives the Level-0 diagram."
+    },
+    {
+      "paragraph_index": 316,
+      "chapter": "Chapter 3",
+      "words": 62,
+      "sentences": 3,
+      "mean_sentence": 20.666666666666668,
+      "numeric_fraction": 0.06451612903225806,
+      "text": "A YOLOv11-M model checks every frame, resized to 640\u00d7640, for ten classes: helmets, vests, boots, gloves and goggles, each worn and missing. Detections below a candidate threshold of 0.15, still to be calibrated per class, are discarded. A worker missing required PPE triggers a violation logged with time, camera, zone, confidence and, when the QR badge is readable, identity."
+    },
+    {
+      "paragraph_index": 318,
+      "chapter": "Chapter 3",
+      "words": 63,
+      "sentences": 4,
+      "mean_sentence": 15.75,
+      "numeric_fraction": 0.015873015873015872,
+      "text": "Administrators draw restricted zones as polygons on the site map. A badge read places a worker in the camera's zone, and vest positions are checked against the polygons. An immediate alert is raised when an unassigned worker, or anyone the camera cannot identify, enters a restricted zone. Hazards smaller than a zone are drawn as danger areas on a camera's picture (Section 4.3.8)."
+    },
+    {
+      "paragraph_index": 322,
+      "chapter": "Chapter 3",
+      "words": 66,
+      "sentences": 3,
+      "mean_sentence": 22,
+      "numeric_fraction": 0.015151515151515152,
+      "text": "A COCO-pretrained detector [21] looks for people and road vehicles (cars, motorcycles, buses and trucks) on every third frame. With no depth available, the gap between a person's box and a vehicle's box is divided by the person's height, which makes the threshold roughly independent of distance. A worker who stays within it raises one warning per encounter, CRITICAL if the boxes overlap and HIGH otherwise."
+    },
+    {
+      "paragraph_index": 324,
+      "chapter": "Chapter 3",
+      "words": 99,
+      "sentences": 5,
+      "mean_sentence": 19.8,
+      "numeric_fraction": 0.010101010101010102,
+      "text": "The same detections also monitor the workforce. A worker is checked in at the first badge sighting or vest report, each sighting logs the zone, and a period without evidence checks them out. A break is an idle period longer than a configurable threshold (15 minutes by default), or an absence between two attendance sessions in one shift. An inactivity alert is raised when a worker has not moved for the timeout in the alert rules, as this may mean injury. Shifts, defined by administrators, set when routine compliance alerts are raised; safety-critical alerts are monitored at all times."
+    },
+    {
+      "paragraph_index": 325,
+      "chapter": "Chapter 3",
+      "words": 32,
+      "sentences": 2,
+      "mean_sentence": 16,
+      "numeric_fraction": 0.03125,
+      "text": "All activity data is stored in PostgreSQL by worker, zone and time and feeds the dashboard timelines, the zone utilisation heat map and the mobile activity summary. Figure 3.5 shows this pipeline."
+    },
+    {
+      "paragraph_index": 330,
+      "chapter": "Chapter 3",
+      "words": 67,
+      "sentences": 4,
+      "mean_sentence": 16.75,
+      "numeric_fraction": 0.029850746268656716,
+      "text": "A YOLO11-nano pose model runs on every third frame and returns 17 keypoints per person. A posture counts as a fall when the keypoints span wider than tall and the hips are at or below the knees. Because crouching or bending can briefly look similar, the posture must last three seconds. A confirmed fall raises a CRITICAL alert with its snapshot, broadcast live and pushed."
+    },
+    {
+      "paragraph_index": 333,
+      "chapter": "Chapter 3",
+      "words": 31,
+      "sentences": 1,
+      "mean_sentence": 31,
+      "numeric_fraction": 0.06451612903225806,
+      "text": "A YOLO11-small model fine-tuned on the D-Fire dataset (Section 4.3.5) checks every fifth frame for fire and smoke, and a detection must last two seconds to become an alert."
+    },
+    {
+      "paragraph_index": 334,
+      "chapter": "Chapter 3",
+      "words": 59,
+      "sentences": 3,
+      "mean_sentence": 19.666666666666668,
+      "numeric_fraction": 0.0,
+      "text": "Welding and cutting produce real flame that must not be mistaken for uncontrolled fire. Zones can therefore be tagged as hot-work areas, and safety officers issue time-bound hot-work permits for a zone. Flame or smoke in a tagged or permitted zone is downgraded to LOW and logged against the tag or permit without a push notification, but never discarded."
+    },
+    {
+      "paragraph_index": 335,
+      "chapter": "Chapter 3",
+      "words": 64,
+      "sentences": 2,
+      "mean_sentence": 32,
+      "numeric_fraction": 0.046875,
+      "text": "A torch flame stays small, but an uncontrolled fire grows. If the fire's area grows by more than 50 percent over a rolling window of 30 fire-model samples (six seconds at 25 frames per second), the fire is treated as genuine whatever the tag or permit and escalated to CRITICAL with full notification, even if it starts growing after a permitted alert was logged."
+    },
+    {
+      "paragraph_index": 338,
+      "chapter": "Chapter 3",
+      "words": 81,
+      "sentences": 4,
+      "mean_sentence": 20.25,
+      "numeric_fraction": 0.037037037037037035,
+      "text": "Each worker receives a random badge code at registration, printed as a 60 mm QR badge for the front or side of the helmet. OpenCV's QRCodeDetector [22] decodes visible badges on every third frame and matches each to the person box containing it. This needs no electronics and costs almost nothing per worker, but reading depends on distance, angle and lighting, so cameras must be placed close to workers, for example at checkpoints. Table 3.1 lists the identification and sensing components."
+    },
+    {
+      "paragraph_index": 341,
+      "chapter": "Chapter 3",
+      "words": 44,
+      "sentences": 3,
+      "mean_sentence": 14.666666666666666,
+      "numeric_fraction": 0.13636363636363635,
+      "text": "For areas outside camera coverage, we kept the ESP32 Smart Vest deliberately minimal: a NEO-6M GPS module and an SOS button. Fixed ESP32 monitors with an MQ-2 sensor [23] watch each zone for flammable gas. Figure 3.6 shows both."
+    },
+    {
+      "paragraph_index": 344,
+      "chapter": "Chapter 3",
+      "words": 44,
+      "sentences": 3,
+      "mean_sentence": 14.666666666666666,
+      "numeric_fraction": 0.045454545454545456,
+      "text": "A USB power bank powers the vest, and a 5 V charger each gas monitor. The vest reports every 5 seconds and sends an SOS press immediately. A power bank does not report its charge level, so the battery is shown as not reported."
+    },
+    {
+      "paragraph_index": 345,
+      "chapter": "Chapter 3",
+      "words": 46,
+      "sentences": 3,
+      "mean_sentence": 15.333333333333334,
+      "numeric_fraction": 0.0,
+      "text": "The vest fills gaps and is not the main monitoring layer. A press raises an immediate high-priority alert on every channel, and the position is reported every five seconds. Without a GPS fix the vest reports its configured location, which is shown as assigned, not measured."
+    },
+    {
+      "paragraph_index": 346,
+      "chapter": "Chapter 3",
+      "words": 48,
+      "sentences": 3,
+      "mean_sentence": 16,
+      "numeric_fraction": 0.020833333333333332,
+      "text": "The small number of vest components limits hardware cost and power requirements. Additional sensing can use fixed devices that send data through the same telemetry interfaces, as the gas monitors do. Figure 3.7 shows how an SOS press or position report reaches the backend and produces an alert."
+    },
+    {
+      "paragraph_index": 352,
+      "chapter": "Chapter 3",
+      "words": 51,
+      "sentences": 2,
+      "mean_sentence": 25.5,
+      "numeric_fraction": 0.058823529411764705,
+      "text": "Every 5 seconds the vest posts its position and SOS state as JSON over Wi-Fi, and an SOS press is retried every second until confirmed. We replaced the proposed LoRa at 433 MHz [24] with Wi-Fi because the prototype site is within Wi-Fi range; LoRa remains the upgrade for large sites."
+    },
+    {
+      "paragraph_index": 356,
+      "chapter": "Chapter 3",
+      "words": 48,
+      "sentences": 3,
+      "mean_sentence": 16,
+      "numeric_fraction": 0.0,
+      "text": "The Django REST Framework backend is the API that edge devices write to and both clients read from. An MQTT consumer handles gateway telemetry. Notifications are sent after each alert is committed, and a separate Node.js service renders PDF and DOCX reports, so neither delays the API."
+    },
+    {
+      "paragraph_index": 358,
+      "chapter": "Chapter 3",
+      "words": 55,
+      "sentences": 2,
+      "mean_sentence": 27.5,
+      "numeric_fraction": 0.0,
+      "text": "The React dashboard is built around a site map showing zones with live head counts, workers located by camera or vest, and cameras with their coverage, which turn red on an alert. Around it sit the live alert feed, worker status, activity charts, a zone utilisation heat map and incident history, all updated over WebSocket."
+    },
+    {
+      "paragraph_index": 361,
+      "chapter": "Chapter 3",
+      "words": 30,
+      "sentences": 2,
+      "mean_sentence": 15,
+      "numeric_fraction": 0.0,
+      "text": "We used React Native to build the mobile app for Android and iOS from one codebase. This also allowed us to use the team's React experience from developing the dashboard."
+    },
+    {
+      "paragraph_index": 362,
+      "chapter": "Chapter 3",
+      "words": 51,
+      "sentences": 3,
+      "mean_sentence": 17,
+      "numeric_fraction": 0.0196078431372549,
+      "text": "It uses the same REST API and WebSocket stream as the dashboard, with JWT tokens kept in the device keychain. On Android, FCM push notifications arrive with the app in the background or the phone locked. On iOS, alerts arrive over the live connection while the app is open (Section 3.10)."
+    },
+    {
+      "paragraph_index": 364,
+      "chapter": "Chapter 3",
+      "words": 43,
+      "sentences": 2,
+      "mean_sentence": 21.5,
+      "numeric_fraction": 0.0,
+      "text": "The app offers a live alert feed with evidence frames, a worker status view with the site map and live camera pictures, and push notifications for critical alerts. For each worker it also summarises the day: zone history, violations, time worked and breaks."
+    },
+    {
+      "paragraph_index": 366,
+      "chapter": "Chapter 3",
+      "words": 66,
+      "sentences": 3,
+      "mean_sentence": 22,
+      "numeric_fraction": 0.045454545454545456,
+      "text": "For users with Admin role privileges, the app also configures alerts: switching categories on or off (SOS, fire and gas always stay on), setting thresholds such as the inactivity timeout, routing notifications by role, and managing hot-work permits and shift schedules. Changes are saved at once and reach the cameras within 15 seconds. Figure 3.8 shows the main screens and Table 3.2 the features by role."
+    },
+    {
+      "paragraph_index": 372,
+      "chapter": "Chapter 3",
+      "words": 73,
+      "sentences": 4,
+      "mean_sentence": 18.25,
+      "numeric_fraction": 0.0,
+      "text": "We split administration by task. Site set-up that needs a large screen or a printer is done on the web: registering workers and printing badges, drawing zones and danger areas, placing cameras and generating reports. Settings needed while walking the site, such as alert rules, routing, permits and shifts, are available on both. The API enforces the Admin, Safety Officer and Viewer permissions, so no client can grant more than the server allows."
+    },
+    {
+      "paragraph_index": 375,
+      "chapter": "Chapter 3",
+      "words": 49,
+      "sentences": 3,
+      "mean_sentence": 16.333333333333332,
+      "numeric_fraction": 0.02040816326530612,
+      "text": "Cameras, vests and gas monitors never sign in as users. Each authenticates with a device token limited to its own kind of data and sends JSON over HTTP or MQTT, while people use REST with renewable JWTs and a WebSocket. Table V.1 lists every hardware and software interface."
+    },
+    {
+      "paragraph_index": 377,
+      "chapter": "Chapter 3",
+      "words": 32,
+      "sentences": 2,
+      "mean_sentence": 16,
+      "numeric_fraction": 0.0625,
+      "text": "Table 3.3 lists the functional requirements with their priority (M for must, S for should). Each has an acceptance criterion proposed by the team, given with its evidence in Table IV.1."
+    },
+    {
+      "paragraph_index": 380,
+      "chapter": "Chapter 3",
+      "words": 43,
+      "sentences": 2,
+      "mean_sentence": 21.5,
+      "numeric_fraction": 0.09302325581395349,
+      "text": "Table 3.4 describes the use cases of Figure 3.1. Detecting a PPE violation, which every camera hazard follows, and triggering an SOS cross several components and have failure paths, so we wrote them as full-dress use cases (Tables V.2 and V.3)."
+    },
+    {
+      "paragraph_index": 386,
+      "chapter": "Chapter 3",
+      "words": 36,
+      "sentences": 3,
+      "mean_sentence": 12,
+      "numeric_fraction": 0.027777777777777776,
+      "text": "Table 3.6 lists the resources used. The software and dataset carry no licence cost, and the team already owned the computers and phone. The purchased components were therefore the parts for the vest and gas monitor."
+    },
+    {
+      "paragraph_index": 389,
+      "chapter": "Chapter 3",
+      "words": 62,
+      "sentences": 3,
+      "mean_sentence": 20.666666666666668,
+      "numeric_fraction": 0.016129032258064516,
+      "text": "PostgreSQL stores each camera event once, under its event identifier, and every alert with its worker, zone, permit, model version and snapshot. Attendance is recorded at the time of the event, so late deliveries merge into the right session, and only a hash of each device key is kept. Snapshots are deleted after the retention period, but their alerts remain (Figure 4.2)."
+    },
+    {
+      "paragraph_index": 391,
+      "chapter": "Chapter 3",
+      "words": 19,
+      "sentences": 1,
+      "mean_sentence": 19,
+      "numeric_fraction": 0.05263157894736842,
+      "text": "Table 3.7 records the feasibility assessment, covering technical and operational needs, costs, and legal, ethical, social and environmental considerations."
+    },
+    {
+      "paragraph_index": 394,
+      "chapter": "Chapter 3",
+      "words": 120,
+      "sentences": 7,
+      "mean_sentence": 17.142857142857142,
+      "numeric_fraction": 0.016666666666666666,
+      "text": "Figure 3.9 follows the workflow from site set-up to the compliance report. An administrator registers workers and prints their badges, draws zones, assigns cameras and sets rules and shifts, and officers issue hot-work permits. Each camera then confirms hazards and posts them through its outbox with badge, confidence, model version and snapshot. The backend authenticates the device and drops alert types whose rule is off or, for routine compliance alerts, that fall outside every shift. It sets fire severity from permits, tags and growth and stores the alert once. After commit the alert appears on both clients and is notified; the officer reviews and resolves it, and the records feed timelines and reports. Vest telemetry joins at validation (Section 4.9)."
+    },
+    {
+      "paragraph_index": 397,
+      "chapter": "Chapter 3",
+      "words": 27,
+      "sentences": 1,
+      "mean_sentence": 27,
+      "numeric_fraction": 0.1111111111111111,
+      "text": "Figure 3.10 is the Level-0 data flow diagram: the whole system as one process exchanging data with its external entities, broken down further in Figure 3.4."
+    },
+    {
+      "paragraph_index": 401,
+      "chapter": "Chapter 3",
+      "words": 36,
+      "sentences": 2,
+      "mean_sentence": 18,
+      "numeric_fraction": 0.05555555555555555,
+      "text": "Table 3.8 records the changes made to the semester-7 proposal and the reasons for them. The design in this chapter reflects those changes and provides the basis for the implementation described in the next chapter."
+    },
+    {
+      "paragraph_index": 404,
+      "chapter": "Chapter 3",
+      "words": 60,
+      "sentences": 3,
+      "mean_sentence": 20,
+      "numeric_fraction": 0.016666666666666666,
+      "text": "A badge too small in the picture or tilted away cannot be read, so individual tracking across the whole site is not guaranteed. Camera monitoring also needs worker consent and clear data handling. Vests and gas monitors only work within Wi-Fi range, MQ-2 readings are uncalibrated, and idleness and breaks are measured only where a camera sees the worker."
+    },
+    {
+      "paragraph_index": 408,
+      "chapter": "Chapter 4",
+      "words": 82,
+      "sentences": 4,
+      "mean_sentence": 20.5,
+      "numeric_fraction": 0.0975609756097561,
+      "text": "We developed and measured Site-Safe on an Apple M4 laptop with 16 GB of memory running macOS. Table V.4 lists the versions, read from the project environments on 20 October 2026. Training did not fit in the laptop's memory, so the PPE model was trained on a Google Colab T4 GPU and the fire model on a Kaggle T4. A docker-compose file and a GitHub Actions workflow exist, but neither was used for the results in Chapter 5."
+    },
+    {
+      "paragraph_index": 411,
+      "chapter": "Chapter 4",
+      "words": 121,
+      "sentences": 6,
+      "mean_sentence": 20.166666666666668,
+      "numeric_fraction": 0.03305785123966942,
+      "text": "Registration gives each worker a random badge code, printed as a QR badge with the payload SSW1:<code> and reissued from the Workers page. On the camera, identity.py decodes badges on the frames sampled for the person detector, attaches each to the person box containing it and follows that person by box overlap. A badge inside two boxes, or two badges in one, leaves the person unknown instead of guessed. A known badge attributes alerts and, while in view, records a sighting every 15 seconds for attendance and zone location. Unknown or revoked codes get a 202 reply so they cannot block the camera's queue. Reading range, angle and lighting are not yet measured with printed badges (Section 6.4)."
+    },
+    {
+      "paragraph_index": 413,
+      "chapter": "Chapter 4",
+      "words": 158,
+      "sentences": 7,
+      "mean_sentence": 22.571428571428573,
+      "numeric_fraction": 0.0759493670886076,
+      "text": "On the bench, one ESP32 DevKit [25] runs both device roles (Tables 4.1 and 4.2): the vest, with an SOS button, and a gas monitor, with an MQ-2 sensor [23]. On a site they would be separate boards; the vest's NEO-6M GPS receiver was not fitted. The firmware raises SOS on a press, cancels it on a three-second hold and counts repeated presses. The monitor warms up, calibrates in clean air and estimates LPG-equivalent ppm, an uncalibrated figure. The vest posts to /api/v1/vests/telemetry/, or through a Mosquitto broker [26], and the monitor to /api/v1/gas-monitors/telemetry/, each with its own device token. A reading of 2,000 ppm or more, roughly a tenth of LPG's lower explosive limit, raises one critical GAS alert naming the zone. On the bench every SOS alert was stored within a second, and lighter gas raised a zone GAS alert within one report."
+    },
+    {
+      "paragraph_index": 417,
+      "chapter": "Chapter 4",
+      "words": 99,
+      "sentences": 4,
+      "mean_sentence": 24.75,
+      "numeric_fraction": 0.04040404040404041,
+      "text": "The camera pipeline runs the PPE detector, a YOLO11-medium model trained with Ultralytics [12], on every frame, and COCO-pretrained [21] nano models for people and vehicles and for pose on every third. ppe_episodes.py tracks each missing-PPE box as one person's episode. Duplicate boxes for one body part are merged and matched to the wearer, and an episode alerts once after persisting for one second in at least three frames, then again only after 30 seconds unseen. A flicker therefore raises nothing, while two people without helmets raise two alerts. Every camera detector follows this pattern."
+    },
+    {
+      "paragraph_index": 419,
+      "chapter": "Chapter 4",
+      "words": 83,
+      "sentences": 4,
+      "mean_sentence": 20.75,
+      "numeric_fraction": 0.14457831325301204,
+      "text": "The training data is the Roboflow dataset ppe-detection-qlq3d (CC BY 4.0) [27]: 5,140 images in ten classes, five items each with a matching no- class, so violations are detected directly. The published split (Table 4.3) is not independent, however. Our audit found 30 groups of exact duplicates across splits and 69 groups of identical images with conflicting labels, so test images have near-copies in training. A group-constrained re-split (3,598 / 771 / 771) is held back until the conflicts are resolved."
+    },
+    {
+      "paragraph_index": 422,
+      "chapter": "Chapter 4",
+      "words": 44,
+      "sentences": 3,
+      "mean_sentence": 14.666666666666666,
+      "numeric_fraction": 0.13636363636363635,
+      "text": "The model was fine-tuned from COCO-pretrained YOLO11-medium weights with the settings in Table 4.4, recorded in the exported run manifest. It replaced a nano model trained at 416 pixels (mAP@0.5 0.544). Figure 4.1 shows the path from data to deployed weights."
+    },
+    {
+      "paragraph_index": 427,
+      "chapter": "Chapter 4",
+      "words": 68,
+      "sentences": 3,
+      "mean_sentence": 22.666666666666668,
+      "numeric_fraction": 0.14705882352941177,
+      "text": "On the held-out split the model reaches an mAP@0.5 of 0.562 and an mAP@0.5:0.95 of 0.345 (Table 4.5). Worn helmets, vests and boots exceed 0.95, but missing equipment, which is what the system exists to detect, is weak (no-gloves 0.062, no-boots 0.130, no-helmet 0.309): absence must be inferred, and these classes have fewer examples. With the split leakage, every figure is likely to be optimistic."
+    },
+    {
+      "paragraph_index": 430,
+      "chapter": "Chapter 4",
+      "words": 90,
+      "sentences": 4,
+      "mean_sentence": 22.5,
+      "numeric_fraction": 0.011111111111111112,
+      "text": "fall_detection.py runs its own pose model on every third frame. A posture counts as collapsed only when both signals of Section 3.3.5 agree; if either cannot be measured, for example with a leg out of frame, it does not, so missing data raises no alarm. People are tracked by a confidence-weighted keypoint centroid, and three seconds of collapse raise one FALL alert, latched until the posture clears. Twenty-four tests cover the geometry and tracker, but no fall footage has been evaluated and the geometry is uncalibrated per camera."
+    },
+    {
+      "paragraph_index": 432,
+      "chapter": "Chapter 4",
+      "words": 120,
+      "sentences": 5,
+      "mean_sentence": 24,
+      "numeric_fraction": 0.03333333333333333,
+      "text": "On the camera, fire_detection.py confirms fire or smoke after two seconds of persistence with gaps under one second, ignores specks below 0.05 percent of the frame, and stays latched until the scene has been clear for 30 seconds. On every sample it also measures the flame area as the union of the fire boxes, so a flame split into two boxes is not read as growth. Over the last 30 samples it compares the median area of the newest ten with that of the oldest ten; a ratio above 1.5 marks the fire as growing. We used medians of ten because with five, a torch flickering between two sizes read as growth. Smoke is not checked for growth."
+    },
+    {
+      "paragraph_index": 433,
+      "chapter": "Chapter 4",
+      "words": 105,
+      "sentences": 7,
+      "mean_sentence": 15,
+      "numeric_fraction": 0.0,
+      "text": "Severity is set on the server (alerts/fire_policy.py). An alert is covered when its zone has an active hot-work permit or an Admin's hot-work tag. Covered FIRE and SMOKE are LOW and linked to the permit, stored and shown live but not pushed or e-mailed; uncovered FIRE is CRITICAL and SMOKE HIGH. A growing fire ignores the cover and is CRITICAL. If a covered fire starts growing, the camera's follow-up event becomes a new CRITICAL alert naming the one it escalates, keeping the permitted phase on record. A follow-up for an uncovered fire is acknowledged without a second alert. FIRE cannot be disabled."
+    },
+    {
+      "paragraph_index": 434,
+      "chapter": "Chapter 4",
+      "words": 94,
+      "sentences": 4,
+      "mean_sentence": 23.5,
+      "numeric_fraction": 0.18085106382978725,
+      "text": "The fire model is a two-class YOLO11-small detector trained on D-Fire [28], stopped early after 96 epochs (best at 76). On 4,294 held-out images it reached precision 0.775, recall 0.720 and mAP@0.5 of 0.787 (fire 0.726, smoke 0.848). The permit policy was verified end to end on 20 October, when a permitted fire was still MEDIUM, and the LOW cover, zone tag and growth escalation on 6 November (Table IV.2), with 14 server and 12 camera tests. Fire video and hard negatives such as welding remain to be evaluated."
+    },
+    {
+      "paragraph_index": 436,
+      "chapter": "Chapter 4",
+      "words": 131,
+      "sentences": 6,
+      "mean_sentence": 21.833333333333332,
+      "numeric_fraction": 0.04580152671755725,
+      "text": "A camera source is a device index or a stream URL, so an RTSP camera, an NVR or a phone IP-camera app runs the same code as a webcam. Each event is written to a local SQLite outbox under a unique identifier and delivered in the background with back-off capped at 30 seconds, including after a restart. The server stores each identifier once (201 new, 200 duplicate, 202 rule off or outside a shift), and invalid events are dead-lettered. Cameras use tokens scoped to their identifier and read their rules and danger areas every 15 seconds. Each also sends its annotated view, up to five frames a second, to the live grid of Safety Officers and Admins. Only the latest frame is kept, for 30 seconds, and video is never recorded."
+    },
+    {
+      "paragraph_index": 438,
+      "chapter": "Chapter 4",
+      "words": 99,
+      "sentences": 4,
+      "mean_sentence": 24.75,
+      "numeric_fraction": 0.06060606060606061,
+      "text": "Proximity uses the height-normalised gap of Section 3.3.3. Each tracked person has one encounter, confirmed after three samples near a vehicle, which raises one alert (CRITICAL on overlap, HIGH otherwise) and ends after 15 seconds away. Our first design used a camera-wide cooldown and raised 14 alerts in three minutes for one worker beside a flickering car; encounters cut a looped clip from 10 alerts to 2, one per person (Table IV.3). COCO has no plant classes, so a forklift is reported as a truck or car, and a worker in front of a distant vehicle is over-reported."
+    },
+    {
+      "paragraph_index": 440,
+      "chapter": "Chapter 4",
+      "words": 68,
+      "sentences": 4,
+      "mean_sentence": 17,
+      "numeric_fraction": 0.0,
+      "text": "Admins draw hazards smaller than a zone, such as a crane's swing radius, as polygons on a camera's live picture (danger_areas.py). A person is inside when their feet, the bottom-centre of their box, lie in the polygon. One alert is raised per entry after one second inside, and the area re-arms after ten seconds outside. Areas can be switched off from the web or the phone."
+    },
+    {
+      "paragraph_index": 442,
+      "chapter": "Chapter 4",
+      "words": 112,
+      "sentences": 5,
+      "mean_sentence": 22.4,
+      "numeric_fraction": 0.08035714285714286,
+      "text": "The backend is a Django 6 and Django REST Framework [29] application on PostgreSQL 18, served by Daphne so that REST and WebSocket traffic share one process through Channels [30]. Its applications are accounts, alerts, workers, sitemap and reports; Tables III.1 and III.2 list the endpoints and schema, and Figure 4.2 shows the data model. Users hold 30-minute JWTs that renew silently, and every endpoint enforces roles. Producers use device tokens instead: only a hash is stored, each is limited to a kind and its cameras, and none can sign in, so no write endpoint is anonymous. The WebSocket closes with code 4401 on a missing or bad token."
+    },
+    {
+      "paragraph_index": 443,
+      "chapter": "Chapter 4",
+      "words": 85,
+      "sentences": 4,
+      "mean_sentence": 21.25,
+      "numeric_fraction": 0.023529411764705882,
+      "text": "Changes are broadcast after commit through a Redis channel layer. Alert rules, set per type and optionally per zone, decide whether an alert is raised, its threshold, push and e-mail, and the roles notified (none listed means all), with user preferences still applying; SOS, FIRE and GAS cannot be disabled. Notifications go out after commit through Firebase Cloud Messaging [31] and e-mail. A presence monitor marks vests offline after 120 seconds, closes attendance sessions and deletes snapshots older than the retention period once a day."
+    },
+    {
+      "paragraph_index": 444,
+      "chapter": "Chapter 4",
+      "words": 76,
+      "sentences": 3,
+      "mean_sentence": 25.333333333333332,
+      "numeric_fraction": 0.013157894736842105,
+      "text": "Each shift has days, start and end times in the site's time zone (an end before the start falls on the next day), an optional zone and a break threshold. Once any active shift exists, workers/monitoring.py stores PPE, proximity and inactivity alerts only if a shift for their zone or the whole site is running, and otherwise answers the camera with 202. SOS, fire, smoke, gas, fall, breach and danger-area alerts are always stored."
+    },
+    {
+      "paragraph_index": 445,
+      "chapter": "Chapter 4",
+      "words": 73,
+      "sentences": 4,
+      "mean_sentence": 18.25,
+      "numeric_fraction": 0.0136986301369863,
+      "text": "A badge sighting places a worker in the camera's zone for 60 seconds. A zone's head count is the larger of its identified workers and its cameras' counts. When an Admin marks camera views as overlapping, counts are combined by maximum instead of summed; this avoids double counting but can undercount people seen by only one of two cameras. Over-capacity alerts need ten seconds over the limit and re-arm after sixty within it."
+    },
+    {
+      "paragraph_index": 449,
+      "chapter": "Chapter 4",
+      "words": 127,
+      "sentences": 6,
+      "mean_sentence": 21.166666666666668,
+      "numeric_fraction": 0.047244094488188976,
+      "text": "The web command centre is a React 19 application built with Vite and Tailwind CSS. Every figure on it comes from stored records, and a WebSocket keeps it live. The Cameras page shows every camera live to Safety Officers and Admins, and Admins draw danger areas there (Figure 4.3, top). On the Zones page's Leaflet [32] map, Admins draw zones, set hot-work tags, place cameras and manage shifts, and officers issue permits. The dashboard map shows head counts, vests and cameras live (Figure 4.3, bottom) or, switched over, a zone utilisation heat map of worker-minutes for today, 7 or 30 days. The Workers page registers workers, prints badges and shows daily timelines with shifts, idle periods and breaks, while Settings edits each rule's channels and notified roles."
+    },
+    {
+      "paragraph_index": 450,
+      "chapter": "Chapter 4",
+      "words": 50,
+      "sentences": 3,
+      "mean_sentence": 16.666666666666668,
+      "numeric_fraction": 0.0,
+      "text": "The DOCX and PDF reports give counts, resolution times, violation-free days, attendance with breaks and shift summaries, each defined. They give no compliance percentage, because the system records violations, not compliant observations. A report can include captioned evidence frames of the most severe incidents and states how many had none."
+    },
+    {
+      "paragraph_index": 454,
+      "chapter": "Chapter 4",
+      "words": 145,
+      "sentences": 6,
+      "mean_sentence": 24.166666666666668,
+      "numeric_fraction": 0.04827586206896552,
+      "text": "The app uses React Native 0.88 [33] on Expo SDK 58 [34] in TypeScript (Table V.5) and the same REST API and WebSocket as the web. Sign-in leads to five tabs (Figure 4.4). Alerts lists live alerts with the evidence frame, model version, a note when hot work covered the alert and, for officers, Resolve. Map holds the Leaflet site map in a WebView, Cameras shows live pictures with danger areas that Admins can switch off, and Workers and Settings (for push) complete the five. Tapping a worker opens the activity summary of Figure 3.8: time on site, breaks, idle time, zones and alerts on a day bar, with a day selector. An Administration entry, gated by role to mirror the API, leads to alert rules (raised, push, e-mail, notified roles, inactivity timeout) and shifts for Admins, and hot-work permits for officers and Admins."
+    },
+    {
+      "paragraph_index": 455,
+      "chapter": "Chapter 4",
+      "words": 94,
+      "sentences": 5,
+      "mean_sentence": 18.8,
+      "numeric_fraction": 0.010638297872340425,
+      "text": "On Android the app registers its FCM token at sign-in and removes it at sign-out, and tapping a notification opens the alert. Covered hot-work alerts show no in-app banner. We tested these paths with a mocked FCM service, but delivery to a phone needs a Firebase project and a development build and is still unverified. iOS relies on the live socket. Every screen, including administration as Admin, Safety Officer and Viewer, was exercised in the app's web build, the source of Figure 4.4. The native map and overlays have not run on a phone."
+    },
+    {
+      "paragraph_index": 459,
+      "chapter": "Chapter 4",
+      "words": 74,
+      "sentences": 4,
+      "mean_sentence": 18.5,
+      "numeric_fraction": 0.013513513513513514,
+      "text": "Inactivity tracking (inactivity.py) follows people by centroid. A track that stays within a movement threshold for the rule's timeout raises one INACTIVITY alert, re-armed after the person moves. Attendance is automatic (workers/activity.py): a badge sighting or vest report checks a worker in, idle start and end come from the tracker, and after 30 minutes without evidence the worker is checked out at the last sighting. Late events merge into their session."
+    },
+    {
+      "paragraph_index": 460,
+      "chapter": "Chapter 4",
+      "words": 99,
+      "sentences": 4,
+      "mean_sentence": 24.75,
+      "numeric_fraction": 0.020202020202020204,
+      "text": "Breaks are derived from these records by one function that also feeds timelines, daily totals, shift summaries and reports, so they always agree. An idle period at least as long as the shift's break threshold (15 minutes by default) is an idle break. A gap between two sessions within one run of a worker's shift is an away break, seen only once the first session has closed. The zone utilisation API sums worker-minutes per zone over up to 31 days, and the shift summary API gives each run's workers, minutes attended, idle and on break, and alerts by type."
+    },
+    {
+      "paragraph_index": 461,
+      "chapter": "Chapter 4",
+      "words": 82,
+      "sentences": 3,
+      "mean_sentence": 27.333333333333332,
+      "numeric_fraction": 0.024390243902439025,
+      "text": "Fifty-four tests cover attendance, shifts, monitoring windows and breaks, including shifts across midnight and clock changes, and check that shift totals equal the timeline. End-to-end runs gave the same 60 minutes on site and 20 idle in the timeline and the PDF, and away and idle breaks matching the shift summary. Records exist only for workers with a readable badge or a vest, identities can swap when people cross, and breaks follow the current shifts, so editing a shift changes past timelines."
+    },
+    {
+      "paragraph_index": 463,
+      "chapter": "Chapter 4",
+      "words": 45,
+      "sentences": 3,
+      "mean_sentence": 15,
+      "numeric_fraction": 0.06666666666666667,
+      "text": "Figure 4.5 shows the components as implemented. Cameras and the vest gateway write through authenticated HTTP or MQTT, only the API writes to PostgreSQL, and the clients read over REST and the WebSocket. The tiers of Figure 3.3 remain, with the revisions in Table 3.8."
+    },
+    {
+      "paragraph_index": 466,
+      "chapter": "Chapter 4",
+      "words": 74,
+      "sentences": 4,
+      "mean_sentence": 18.5,
+      "numeric_fraction": 0.06756756756756757,
+      "text": "Figure 4.6 shows the deployment. The camera pipeline runs natively to use the GPU, and the server is defined as eight docker-compose services, which were not run; Chapter 5 used the same services started on the host. Figure 4.7 shows the camera pipeline's structure. No helper imports camera or model code, so each can be tested without a GPU, and the script that draws Figures 4.2 and 4.7 checks every name against the code."
+    },
+    {
+      "paragraph_index": 472,
+      "chapter": "Chapter 4",
+      "words": 66,
+      "sentences": 4,
+      "mean_sentence": 16.5,
+      "numeric_fraction": 0.030303030303030304,
+      "text": "Figure 4.8 shows how the flow of Figure 3.7 was implemented. After validation the handler locks the vest row, updates its position, checks the worker in and finds the zone at that position, raising ZONE_BREACH for an unassigned restricted entry or over-occupancy. Each new SOS press raises one CRITICAL alert. Changes are broadcast after commit, and the presence monitor later marks a silent vest offline."
+    },
+    {
+      "paragraph_index": 476,
+      "chapter": "Chapter 4",
+      "words": 110,
+      "sentences": 6,
+      "mean_sentence": 18.333333333333332,
+      "numeric_fraction": 0.05454545454545454,
+      "text": "Figure 4.9 traces a camera alert. The tracker confirms it, the camera queues and posts it, and the server applies the rule, the shift window and, for fire, the hot-work policy before storing it once. After commit it is broadcast and notified, and only then does the camera delete it. Each AI alert carries its evidence (FR-29): the confidence, the weights' file name and hash prefix, and a JPEG of the confirming frame up to 640 pixels wide and 512 KB. The image is served only to signed-in users and deleted after the retention period (30 days by default), while the alert is kept. Section 5.6 measures this path."
+    },
+    {
+      "paragraph_index": 480,
+      "chapter": "Chapter 4",
+      "words": 77,
+      "sentences": 2,
+      "mean_sentence": 38.5,
+      "numeric_fraction": 0.012987012987012988,
+      "text": "In the final semester we secured the producers and live events, replaced placeholder dashboard data, and added workers, zones, QR identification, reports, the mobile app and the vest simulator, then PostgreSQL verification, fire detection with permits, attendance and the measurements. Later work made PPE and proximity alerts per person, added camera features and report evidence and built the Smart Vest; on 6 November we completed the proposal's fire growth, shift, break, heat map and mobile administration features."
+    },
+    {
+      "paragraph_index": 484,
+      "chapter": "Chapter 5",
+      "words": 102,
+      "sentences": 5,
+      "mean_sentence": 20.4,
+      "numeric_fraction": 0.0196078431372549,
+      "text": "Testing follows the requirements traceability matrix, which links each requirement to its code, tests and evidence. A requirement's status rises through Coded, Tested (automated tests), Integrated (verified end to end across running services), Physical (real hardware or camera scene) and Accepted (agreed with the supervisor). FR-21 reached Physical on the ESP32 bench, and several camera requirements did with a webcam. None is Accepted, and the targets are the team's own proposals. Evidence comes from automated tests, end-to-end exercises with real payloads, measurement scripts in tools/measure/ that save raw results with the machine, commit and settings, and held-out model evaluation."
+    },
+    {
+      "paragraph_index": 486,
+      "chapter": "Chapter 5",
+      "words": 58,
+      "sentences": 3,
+      "mean_sentence": 19.333333333333332,
+      "numeric_fraction": 0.08620689655172414,
+      "text": "Everything ran on the development machine (Section 4.1) with Python 3.14.3, Node.js 25.8.1 and PostgreSQL 18.3. The backend suite runs on both SQLite and PostgreSQL, since several defects appeared only on PostgreSQL (Table IV.3). Measurements used simulator tokens, whose alerts are labelled and kept out of reports, and none crossed a network to a second device."
+    },
+    {
+      "paragraph_index": 488,
+      "chapter": "Chapter 5",
+      "words": 89,
+      "sentences": 6,
+      "mean_sentence": 14.833333333333334,
+      "numeric_fraction": 0.10112359550561797,
+      "text": "All 651 tests in Table 5.1 passed on 6 November 2026, including the backend suite on both databases. The logs are stored in docs/evidence/tests_2026-11-06. Camera decision logic can be tested without a camera or GPU because it imports neither OpenCV nor the models. Firmware tests compile the vest logic for the computer; separate ESP32 bench results appear in Table IV.2. The web frontend has no unit tests. Its lint and build checks were run, and its behaviour was checked in the browser."
+    },
+    {
+      "paragraph_index": 491,
+      "chapter": "Chapter 5",
+      "words": 87,
+      "sentences": 4,
+      "mean_sentence": 21.75,
+      "numeric_fraction": 0.08045977011494253,
+      "text": "Table IV.1 gives each requirement's acceptance criterion, evidence and status, with nothing rounded up. FR-04 remains Coded although the model runs, because its criterion (event precision of 90 percent and episode recall of 85 percent) needs a sealed set from the target camera. FR-05 is Tested: webcam runs exposed repeated alerts for one person, fixed on the recorded runs, but no annotated video has been scored. The newest features (FR-35 to FR-37) are Integrated with injected events and the mobile web build."
+    },
+    {
+      "paragraph_index": 493,
+      "chapter": "Chapter 5",
+      "words": 82,
+      "sentences": 5,
+      "mean_sentence": 16.4,
+      "numeric_fraction": 0.17073170731707318,
+      "text": "Figure 5.1 places each item beside its missing class. Worn boots, helmets and vests exceed 0.95 mAP@0.5, while no-gloves (0.062), no-boots (0.130) and no-helmet (0.309) are weak. Figure 5.2 shows why at the 0.15 threshold: 15 of 19 missing boots were read as boots, and 20 of 31 bare hands went undetected. Since a missing item is the alert condition, the overall 0.562 overstates its usefulness. The fire model reached 0.787 on images, but not yet on video or against welding."
+    },
+    {
+      "paragraph_index": 496,
+      "chapter": "Chapter 5",
+      "words": 51,
+      "sentences": 3,
+      "mean_sentence": 17,
+      "numeric_fraction": 0.0196078431372549,
+      "text": "The dataset split contains near-copies across training and test sets (Section 4.3.1), which can inflate the reported results. Image mAP also excludes the per-person grouping, persistence and cooldown rules used to raise alerts. Further evaluation therefore requires a group-constrained re-split and sealed target-camera footage with hard negatives, assessed at event level."
+    },
+    {
+      "paragraph_index": 500,
+      "chapter": "Chapter 5",
+      "words": 61,
+      "sentences": 4,
+      "mean_sentence": 15.25,
+      "numeric_fraction": 0.16393442622950818,
+      "text": "Tables 5.2 to 5.5 report every saved run, failures included, with its sample size and settings. For latency (NFR-01), 100 camera events posted every 0.2 seconds all reached an authenticated dashboard socket. The 95th percentiles in two runs were 38.2 and 41.6 ms against a 2-second target (Table 5.2). This is single-host latency, not latency to a phone."
+    },
+    {
+      "paragraph_index": 502,
+      "chapter": "Chapter 5",
+      "words": 61,
+      "sentences": 3,
+      "mean_sentence": 20.333333333333332,
+      "numeric_fraction": 0.14754098360655737,
+      "text": "For outage recovery (NFR-02), 100 events were sent during a five-minute API outage, with the sender restarted halfway. The first run stored all exactly once but took 60.3 seconds against a 60-second target because of a 60-second retry ceiling. With a 30-second ceiling, two runs recovered in 30.0 and 30.2 seconds, nothing lost or duplicated (Table 5.3)."
+    },
+    {
+      "paragraph_index": 504,
+      "chapter": "Chapter 5",
+      "words": 56,
+      "sentences": 2,
+      "mean_sentence": 28,
+      "numeric_fraction": 0.19642857142857142,
+      "text": "For throughput (NFR-04), we timed the full set of detectors on the 517 test images at 1280\u00d7720, detection only. The laptop GPU reached 13.4 to 16.1 FPS against a target of 10, including the fire model from 27 October, and the CPU 9.8 to 10.4, so the GPU was made the default (Table 5.4)."
+    },
+    {
+      "paragraph_index": 506,
+      "chapter": "Chapter 5",
+      "words": 66,
+      "sentences": 3,
+      "mean_sentence": 22,
+      "numeric_fraction": 0.15151515151515152,
+      "text": "Over the two-hour soak (NFR-05) on 22 October, none of 1,431 probes was missed, the 95th percentile stayed at 39.7 ms (Figure 5.3) and the client reconnected 1.1 seconds after a forced disconnect. API memory ended lower than it started, so NFR-05 is met on a single host (Table 5.5). The first five-minute run's memory probe was faulty and is not reported."
+    },
+    {
+      "paragraph_index": 511,
+      "chapter": "Chapter 5",
+      "words": 55,
+      "sentences": 3,
+      "mean_sentence": 18.333333333333332,
+      "numeric_fraction": 0.05454545454545454,
+      "text": "Table IV.2 records the end-to-end exercises run against live services, each with its boundary. Camera features used test videos or a webcam instead of a site camera, and the vest and gas monitor ran on one ESP32 bench assembly without GPS. The 6 November features used injected events, and no phone received push."
+    },
+    {
+      "paragraph_index": 513,
+      "chapter": "Chapter 5",
+      "words": 38,
+      "sentences": 3,
+      "mean_sentence": 12.666666666666666,
+      "numeric_fraction": 0.02631578947368421,
+      "text": "Table IV.3 records the defects found during testing. Three occurred only on PostgreSQL, and two were identified through performance measurements. These findings support the use of both database test environments and the retention of failed measurement runs."
+    },
+    {
+      "paragraph_index": 515,
+      "chapter": "Chapter 5",
+      "words": 63,
+      "sentences": 4,
+      "mean_sentence": 15.75,
+      "numeric_fraction": 0.0,
+      "text": "The measurements show that, within the tested environment, authenticated producers can send events reliably through an outage and clients receive updates within tens of milliseconds. Attendance, breaks, shift summaries and reports agree with the stored records. Detection remains a limitation. The model performs well on worn equipment but frequently misses missing equipment, and overlap between training and test images inflates the evaluation score."
+    },
+    {
+      "paragraph_index": 516,
+      "chapter": "Chapter 5",
+      "words": 70,
+      "sentences": 4,
+      "mean_sentence": 17.5,
+      "numeric_fraction": 0.0,
+      "text": "The results generalise only so far. All measurements ran on one machine, and camera behaviour was exercised with test videos, a webcam and injected events, never with site footage. QR range, falls and fire video are unmeasured, push to a phone, the containerised deployment and GPS are untested, and the targets were set by the team. The evidence supports an integrated prototype with measured software reliability, not a production-ready system."
+    },
+    {
+      "paragraph_index": 520,
+      "chapter": "Chapter 6",
+      "words": 62,
+      "sentences": 5,
+      "mean_sentence": 12.4,
+      "numeric_fraction": 0.0,
+      "text": "The prototype connects camera monitoring to worker identification, alerts and incident records. Cameras detect PPE violations, falls, proximity, danger-area entry and fire, and read QR badges. The backend applies alert rules, shifts, hot-work permits and fire-growth checks. It also records attendance and breaks, routes notifications and produces reports. Web and mobile clients display the results live and provide the supported administrative controls."
+    },
+    {
+      "paragraph_index": 521,
+      "chapter": "Chapter 6",
+      "words": 57,
+      "sentences": 2,
+      "mean_sentence": 28.5,
+      "numeric_fraction": 0.08771929824561403,
+      "text": "The measurements support that software's reliability on one host: a 95th-percentile latency of about 40 ms, exactly-once delivery across a five-minute outage with 30-second recovery, 16 FPS for all detectors, a two-hour soak without a missed probe, and 651 passing tests. They do not yet support any claim about detection accuracy on a real site."
+    },
+    {
+      "paragraph_index": 523,
+      "chapter": "Chapter 6",
+      "words": 93,
+      "sentences": 5,
+      "mean_sentence": 18.6,
+      "numeric_fraction": 0.06451612903225806,
+      "text": "Every objective in Section 1.3 has working software, built to the design of Chapter 3 with the revisions of Section 3.10 (Table 6.1). Nine are integrated or tested end to end, mostly with test videos, injected events and the mobile web build instead of site equipment. Objective 1 is the weakest: the model is evaluated only offline, on a leaking split, and misses missing equipment. Objective 8 is partly met. The vest's SOS and the gas monitors were bench-tested, but without a GPS receiver the vest gives no measured position outside camera view."
+    },
+    {
+      "paragraph_index": 526,
+      "chapter": "Chapter 6",
+      "words": 104,
+      "sentences": 5,
+      "mean_sentence": 20.8,
+      "numeric_fraction": 0.0,
+      "text": "Detection is bounded by a public dataset unlike the target cameras. Proximity and inactivity use uncalibrated pixels, plant is seen only as road vehicles, and danger areas assume people stand on the drawn ground. Identity needs a readable badge and can swap when people cross, and breaks follow the current shifts and appear only where cameras or vests report. The fire growth rule has been tested only on synthetic sequences, and a crash between storing an alert and notifying loses the notification. The system serves one site, its map needs internet tiles, iOS gets no remote push, and all measurements come from one machine."
+    },
+    {
+      "paragraph_index": 528,
+      "chapter": "Chapter 6",
+      "words": 109,
+      "sentences": 4,
+      "mean_sentence": 27.25,
+      "numeric_fraction": 0.01834862385321101,
+      "text": "First comes the data behind detection: resolving the 69 conflicting label groups for a leak-free split, collecting target-camera footage with hard negatives, calibrating per-class thresholds and scoring alerts per event on a sealed set. Fire detection and its growth rule need evaluating on video that includes welding, and proximity needs a construction-plant dataset. Second is physical verification: a QR range and lighting test, a fitted NEO-6M GPS with measured accuracy, an Android build receiving push, LAN latency, a staged fall and the docker-compose deployment. Beyond the FYP lie LoRa, battery reporting and calibrated gas sensing with field tests, durable notifications, shift history, iOS push and multi-site support."
+    }
+  ],
+  "correlations": {
+    "paragraph_length_vs_mean_sentence_length": 0.4323311155,
+    "numeric_token_fraction_vs_mean_sentence_length": 0.1277398784
+  },
+  "historical_overlap_tokens": 921,
+  "historical_overlap_percent": 11.954828660436137
+}
